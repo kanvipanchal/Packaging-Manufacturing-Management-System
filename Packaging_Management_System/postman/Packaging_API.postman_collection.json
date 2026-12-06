@@ -1,0 +1,460 @@
+{
+  "info": {
+    "name": "Packaging Manufacturing API",
+    "description": "Requests for every API endpoint in the Packaging Management backend. Run database setup and start the backend using docs/API SHOWING.md first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "1" },
+    { "key": "supplierId", "value": "1" },
+    { "key": "materialId", "value": "1" },
+    { "key": "productId", "value": "6" },
+    { "key": "componentProductId", "value": "14" },
+    { "key": "purchaseId", "value": "1" },
+    { "key": "productionId", "value": "1" },
+    { "key": "deleteSupplierId", "value": "" },
+    { "key": "deleteMaterialId", "value": "" },
+    { "key": "deleteProductId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register user",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Production Staff\",\n  \"username\": \"postman_staff_{{$timestamp}}\",\n  \"email\": \"postman.{{$timestamp}}@example.com\",\n  \"password\": \"DemoPass123!\",\n  \"role\": \"PRODUCTION_STAFF\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('userId', id);",
+                  "  if (pm.environment.name) pm.environment.set('userId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (saves token)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().token;",
+                  "  pm.collectionVariables.set('token', token);",
+                  "  if (pm.environment.name) pm.environment.set('token', token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users" }
+        },
+        {
+          "name": "Get user by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "item": [
+        {
+          "name": "List suppliers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/suppliers" }
+        },
+        {
+          "name": "Create supplier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierName\": \"Postman Demo Supplier {{$timestamp}}\",\n  \"contactPerson\": \"Test Contact\",\n  \"phone\": \"+1-555-010-1234\",\n  \"email\": \"supplier.{{$timestamp}}@example.com\",\n  \"address\": \"Demo address\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/suppliers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('supplierId', id);",
+                  "  if (pm.environment.name) pm.environment.set('supplierId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update supplier",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierName\": \"Postman Demo Supplier Updated\",\n  \"contactPerson\": \"Test Contact\",\n  \"phone\": \"+1-555-010-1234\",\n  \"email\": \"supplier.updated@example.com\",\n  \"address\": \"Updated demo address\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/suppliers/{{supplierId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Materials",
+      "item": [
+        {
+          "name": "List materials",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/materials" }
+        },
+        {
+          "name": "Create material",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"materialName\": \"Postman Demo PET Resin\",\n  \"materialCode\": \"MAT-POSTMAN-{{$timestamp}}\",\n  \"materialType\": \"PET\",\n  \"unit\": \"KG\",\n  \"unitCost\": 95.5,\n  \"supplier\": { \"id\": {{supplierId}} },\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/materials"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('materialId', id);",
+                  "  if (pm.environment.name) pm.environment.set('materialId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update material",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"materialName\": \"Postman Demo PET Resin Updated\",\n  \"materialCode\": \"MAT-POSTMAN-UPD-{{$timestamp}}\",\n  \"materialType\": \"PET\",\n  \"unit\": \"KG\",\n  \"unitCost\": 96,\n  \"supplier\": { \"id\": {{supplierId}} },\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/materials/{{materialId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products" }
+        },
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"BOT-POSTMAN-{{$timestamp}}\",\n  \"productName\": \"Postman Demo 500ml Bottle\",\n  \"productType\": \"BOTTLE\",\n  \"material\": \"PET\",\n  \"weightG\": 25,\n  \"capacityMl\": 500,\n  \"heightMm\": 210,\n  \"diameterMm\": 65,\n  \"neckFinish\": \"28mm\",\n  \"unitCost\": 4.5,\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('productId', id);",
+                  "  if (pm.environment.name) pm.environment.set('productId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update product",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"BOT-POSTMAN-UPD-{{$timestamp}}\",\n  \"productName\": \"Postman Demo 500ml Bottle Updated\",\n  \"productType\": \"BOTTLE\",\n  \"material\": \"PET\",\n  \"weightG\": 25,\n  \"capacityMl\": 500,\n  \"heightMm\": 210,\n  \"diameterMm\": 65,\n  \"neckFinish\": \"28mm\",\n  \"unitCost\": 4.75,\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compatibility",
+      "item": [
+        {
+          "name": "List compatibility",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/compatibility" }
+        },
+        {
+          "name": "Create compatibility (new product pair)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"container\": { \"id\": {{productId}} },\n  \"component\": { \"id\": {{componentProductId}} },\n  \"compatibilityType\": \"CAP_FIT\",\n  \"notes\": \"Postman compatibility test\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/compatibility"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BOM",
+      "item": [
+        {
+          "name": "Get BOM by product",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/bom/{{productId}}" }
+        },
+        {
+          "name": "Create BOM (new product/material pair)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": { \"id\": {{productId}} },\n  \"material\": { \"id\": {{materialId}} },\n  \"quantityRequired\": 0.025,\n  \"unit\": \"KG\",\n  \"wastagePercentage\": 3\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/bom"
+          }
+        },
+        {
+          "name": "Calculate BOM requirements",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bom/{{productId}}/requirements?quantity=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purchases",
+      "item": [
+        {
+          "name": "List purchases",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/purchases" }
+        },
+        {
+          "name": "Get purchase by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/purchases/{{purchaseId}}" }
+        },
+        {
+          "name": "Create purchase (adds inventory)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": {{supplierId}},\n  \"purchaseNumber\": \"PO-POSTMAN-{{$timestamp}}\",\n  \"purchaseDate\": \"2026-12-06\",\n  \"remarks\": \"Postman purchase test\",\n  \"items\": [\n    {\n      \"materialId\": {{materialId}},\n      \"productId\": null,\n      \"quantity\": 100,\n      \"unitPrice\": 95.5\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/purchases"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('purchaseId', id);",
+                  "  if (pm.environment.name) pm.environment.set('purchaseId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Production",
+      "item": [
+        {
+          "name": "List production",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/production" }
+        },
+        {
+          "name": "Plan production",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"quantityPlanned\": 10,\n  \"productionDate\": \"2026-12-06\",\n  \"remarks\": \"Postman production test\",\n  \"createdBy\": {{userId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/production"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('productionId', id);",
+                  "  if (pm.environment.name) pm.environment.set('productionId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete production (updates inventory)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantityProduced\": 10,\n  \"quantityRejected\": 0,\n  \"remarks\": \"Postman production test completed\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/production/{{productionId}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "List inventory",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory" }
+        },
+        {
+          "name": "List low stock",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/low-stock" }
+        },
+        {
+          "name": "Calculate inventory value",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/value" }
+        },
+        {
+          "name": "Get product inventory",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/products/{{productId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Stock summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/stock-summary" }
+        },
+        {
+          "name": "Production summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/production-summary" }
+        },
+        {
+          "name": "Purchase summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/purchase-summary" }
+        },
+        {
+          "name": "Material consumption",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/material-consumption" }
+        }
+      ]
+    },
+    {
+      "name": "DELETE - disposable records only",
+      "item": [
+        {
+          "name": "Delete disposable material",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/materials/{{deleteMaterialId}}" }
+        },
+        {
+          "name": "Delete disposable product",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/products/{{deleteProductId}}" }
+        },
+        {
+          "name": "Delete disposable supplier",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/suppliers/{{deleteSupplierId}}" }
+        }
+      ]
+    }
+  ]
+}
