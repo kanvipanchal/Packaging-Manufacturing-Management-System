@@ -65,6 +65,9 @@ COMMENT ON TABLE facility_locations IS 'Manufacturing facility locations with sp
 -- 3. SPATIAL METADATA REGISTRATION
 -- ============================================================================
 
+DELETE FROM USER_SDO_GEOM_METADATA
+WHERE TABLE_NAME IN ('SUPPLIER_LOCATIONS', 'FACILITY_LOCATIONS');
+
 -- Register supplier_locations geometry column in USER_SDO_GEOM_METADATA
 INSERT INTO USER_SDO_GEOM_METADATA (TABLE_NAME, COLUMN_NAME, DIMINFO, SRID)
 VALUES (
@@ -113,72 +116,67 @@ CREATE INDEX idx_facility_loc_geom ON facility_locations(facility_geom)
 -- Format: SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(longitude, latitude, NULL), NULL, NULL)
 -- SRID 4326 = WGS 84 (GPS coordinates)
 
--- Example: Supplier in Mumbai, India
-INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom)
-VALUES (
-    1,
-    'Mumbai Raw Material Hub',
-    'Industrial Area, MIDC',
-    'Mumbai',
-    'Maharashtra',
-    'India',
-    '400071',
-    SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(72.8777, 19.0760, NULL), NULL, NULL)
-);
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(1, 'Mumbai Raw Material Hub', 'Industrial Area, MIDC', 'Mumbai', 'Maharashtra', 'India', '400071', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(72.8777, 19.0760, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(2, 'Gujarat Polymer Supply', 'GIDC Estate, Ankleshwar', 'Bharuch', 'Gujarat', 'India', '393002', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.0000, 21.6000, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(3, 'Pune Plastics Depot', 'Chakan Industrial Area', 'Pune', 'Maharashtra', 'India', '410501', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.8567, 18.5204, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(1, 'Delhi Packaging Supply', 'Okhla Industrial Area', 'New Delhi', 'Delhi', 'India', '110020', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(77.2738, 28.5277, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(2, 'Ahmedabad Resin Centre', 'Naroda Industrial Estate', 'Ahmedabad', 'Gujarat', 'India', '382330', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(72.6416, 23.0700, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(3, 'Surat Masterbatch Hub', 'Sachin GIDC', 'Surat', 'Gujarat', 'India', '394230', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(72.8504, 21.1702, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(1, 'Hyderabad Polymer Depot', 'IDA Bollaram', 'Hyderabad', 'Telangana', 'India', '502325', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(78.3587, 17.5385, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(2, 'Bengaluru Packaging Supply', 'Peenya Industrial Area', 'Bengaluru', 'Karnataka', 'India', '560058', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(77.4975, 13.0274, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(3, 'Chennai Materials Hub', 'Ambattur Industrial Estate', 'Chennai', 'Tamil Nadu', 'India', '600058', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(80.1600, 13.0980, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(1, 'Kolkata Resin Warehouse', 'Dankuni Industrial Area', 'Kolkata', 'West Bengal', 'India', '712311', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(88.2846, 22.6708, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(2, 'Coimbatore Component Centre', 'SIDCO Industrial Estate', 'Coimbatore', 'Tamil Nadu', 'India', '641021', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(77.0034, 11.0168, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(3, 'Nagpur Distribution Point', 'Hingna Industrial Estate', 'Nagpur', 'Maharashtra', 'India', '440028', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(79.0420, 21.1070, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(1, 'Jaipur Packaging Supply', 'Sitapura Industrial Area', 'Jaipur', 'Rajasthan', 'India', '302022', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(75.8230, 26.7850, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(2, 'Lucknow Resin Depot', 'Udyog Nagar', 'Lucknow', 'Uttar Pradesh', 'India', '226022', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(80.9100, 26.8525, NULL), NULL, NULL));
+INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom) VALUES
+(3, 'Indore Polymers Centre', 'Sanwer Road Industrial Area', 'Indore', 'Madhya Pradesh', 'India', '453551', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(75.8577, 22.7196, NULL), NULL, NULL));
 
--- Example: Supplier in Gujarat, India
-INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom)
-VALUES (
-    2,
-    'Gujarat Polymer Supply',
-    'GIDC Estate, Ankleshwar',
-    'Bharuch',
-    'Gujarat',
-    'India',
-    '393002',
-    SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.0000, 21.6000, NULL), NULL, NULL)
-);
-
--- Example: Supplier in Pune, India
-INSERT INTO supplier_locations (supplier_id, location_name, address, city, state, country, postal_code, location_geom)
-VALUES (
-    3,
-    'Pune Plastics Depot',
-    'Chakan Industrial Area',
-    'Pune',
-    'Maharashtra',
-    'India',
-    '410501',
-    SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.8567, 18.5204, NULL), NULL, NULL)
-);
-
--- Insert manufacturing facility location (Main plant in Pune)
-INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km)
-VALUES (
-    'Main Manufacturing Plant',
-    'MAIN_PLANT',
-    'Bhosari Industrial Area',
-    'Pune',
-    'Maharashtra',
-    'India',
-    '411026',
-    SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.8478, 18.5967, NULL), NULL, NULL),
-    100
-);
-
--- Insert warehouse in Mumbai
-INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km)
-VALUES (
-    'Mumbai Distribution Warehouse',
-    'WAREHOUSE',
-    'Bhiwandi Warehousing Complex',
-    'Thane',
-    'Maharashtra',
-    'India',
-    '421302',
-    SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.0500, 19.2800, NULL), NULL, NULL),
-    50
-);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Main Manufacturing Plant', 'MAIN_PLANT', 'Bhosari Industrial Area', 'Pune', 'Maharashtra', 'India', '411026', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.8478, 18.5967, NULL), NULL, NULL), 100);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Mumbai Distribution Warehouse', 'WAREHOUSE', 'Bhiwandi Warehousing Complex', 'Thane', 'Maharashtra', 'India', '421302', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(73.0500, 19.2800, NULL), NULL, NULL), 50);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Gujarat Manufacturing Unit', 'MAIN_PLANT', 'GIDC Vatva', 'Ahmedabad', 'Gujarat', 'India', '382445', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(72.6289, 22.9623, NULL), NULL, NULL), 150);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Delhi Distribution Center', 'DISTRIBUTION_CENTER', 'Narela Industrial Area', 'New Delhi', 'Delhi', 'India', '110040', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(77.1063, 28.8527, NULL), NULL, NULL), 125);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Hyderabad Production Plant', 'MAIN_PLANT', 'Kukatpally Industrial Estate', 'Hyderabad', 'Telangana', 'India', '500072', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(78.3960, 17.4933, NULL), NULL, NULL), 175);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Bengaluru Warehouse', 'WAREHOUSE', 'Whitefield Industrial Area', 'Bengaluru', 'Karnataka', 'India', '560048', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(77.7500, 12.9698, NULL), NULL, NULL), 80);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Chennai Quality Lab', 'QUALITY_LAB', 'Guindy Industrial Estate', 'Chennai', 'Tamil Nadu', 'India', '600032', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(80.2200, 13.0100, NULL), NULL, NULL), 60);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Kolkata Distribution Center', 'DISTRIBUTION_CENTER', 'Uluberia Industrial Area', 'Howrah', 'West Bengal', 'India', '711316', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(88.0785, 22.4908, NULL), NULL, NULL), 130);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Surat Warehouse', 'WAREHOUSE', 'Hazira Industrial Zone', 'Surat', 'Gujarat', 'India', '394510', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(72.6725, 21.1220, NULL), NULL, NULL), 70);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Coimbatore Manufacturing Unit', 'MAIN_PLANT', 'Kurichi Industrial Area', 'Coimbatore', 'Tamil Nadu', 'India', '641021', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(76.9943, 10.9902, NULL), NULL, NULL), 140);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Nagpur Distribution Warehouse', 'WAREHOUSE', 'Butibori Industrial Area', 'Nagpur', 'Maharashtra', 'India', '441108', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(79.0167, 20.9310, NULL), NULL, NULL), 110);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Jaipur Distribution Center', 'DISTRIBUTION_CENTER', 'VKIA Block 14', 'Jaipur', 'Rajasthan', 'India', '302013', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(75.7900, 26.9200, NULL), NULL, NULL), 120);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Lucknow Packaging Center', 'DISTRIBUTION_CENTER', 'Chinhat Industrial Area', 'Lucknow', 'Uttar Pradesh', 'India', '226028', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(81.0497, 26.8797, NULL), NULL, NULL), 100);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Indore Production Plant', 'MAIN_PLANT', 'Pithampur Industrial Area', 'Indore', 'Madhya Pradesh', 'India', '454775', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(75.6478, 22.6142, NULL), NULL, NULL), 160);
+INSERT INTO facility_locations (facility_name, facility_type, address, city, state, country, postal_code, facility_geom, service_radius_km) VALUES
+('Visakhapatnam Quality Lab', 'QUALITY_LAB', 'Autonagar Industrial Estate', 'Visakhapatnam', 'Andhra Pradesh', 'India', '530012', SDO_GEOMETRY(2001, 4326, SDO_POINT_TYPE(83.2900, 17.7120, NULL), NULL, NULL), 75);
 
 COMMIT;
 

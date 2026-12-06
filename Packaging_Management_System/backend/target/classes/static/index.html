@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packaging Management System</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">Manufacturing operations</p>
+      <h1>Packaging Management System</h1>
+    </div>
+    <button id="logoutButton" class="button secondary" type="button" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="authView" class="panel auth-panel">
+      <div class="auth-copy">
+        <p class="eyebrow">Welcome</p>
+        <h2>Sign in to your workspace</h2>
+        <p>Use your Packaging Management account to view and manage operations.</p>
+      </div>
+      <form id="loginForm" class="form-grid">
+        <label>Username<input name="username" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button" type="submit">Sign in</button>
+        <button id="showRegisterButton" class="text-button" type="button">Create a staff account</button>
+      </form>
+      <form id="registerForm" class="form-grid" hidden>
+        <label>Full name<input name="fullName" required></label>
+        <label>Username<input name="username" minlength="3" maxlength="50" required></label>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Password<input name="password" type="password" minlength="8" required></label>
+        <label>Role
+          <select name="role">
+            <option value="INVENTORY_STAFF">Inventory staff</option>
+            <option value="PRODUCTION_STAFF">Production staff</option>
+          </select>
+        </label>
+        <button class="button" type="submit">Create account</button>
+        <button id="showLoginButton" class="text-button" type="button">Back to sign in</button>
+      </form>
+    </section>
+
+    <section id="appView" hidden>
+      <nav class="tabs" aria-label="Application sections">
+        <button class="tab active" data-page="dashboard" type="button">Overview</button>
+        <button class="tab" data-page="suppliers" type="button">Suppliers</button>
+        <button class="tab" data-page="materials" type="button">Materials</button>
+        <button class="tab" data-page="products" type="button">Products</button>
+        <button class="tab" data-page="inventory" type="button">Inventory</button>
+        <button class="tab" data-page="purchases" type="button">Purchases</button>
+        <button class="tab" data-page="production" type="button">Production</button>
+        <button class="tab" data-page="engineering" type="button">BOM & compatibility</button>
+        <button class="tab" data-page="reports" type="button">Reports</button>
+        <button class="tab" data-page="database-demos" type="button">Spatial & PL/SQL demos</button>
+      </nav>
+
+      <section id="page-dashboard" class="page">
+        <div class="section-heading">
+          <div><p class="eyebrow">Overview</p><h2>Operations at a glance</h2></div>
+          <button id="refreshButton" class="button secondary" type="button">Refresh data</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Suppliers</span><strong id="supplierCount">0</strong></article>
+          <article class="stat-card"><span>Materials</span><strong id="materialCount">0</strong></article>
+          <article class="stat-card"><span>Products</span><strong id="productCount">0</strong></article>
+          <article class="stat-card"><span>Inventory records</span><strong id="inventoryCount">0</strong></article>
+          <article class="stat-card"><span>Production orders</span><strong id="productionCount">0</strong></article>
+        </div>
+        <article class="panel">
+          <h3>Getting started</h3>
+          <p>Use the sections above to manage catalog data, create purchases, plan production, and inspect inventory and reports. Purchase and production actions update stock in the database.</p>
+        </article>
+      </section>
+
+      <section id="page-suppliers" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Catalog</p><h2>Suppliers</h2></div></div>
+        <div class="content-grid">
+          <form id="supplierForm" class="panel form-grid">
+            <h3>Add supplier</h3>
+            <label>Supplier name<input name="supplierName" required></label>
+            <label>Contact person<input name="contactPerson"></label>
+            <label>Phone<input name="phone"></label>
+            <label>Email<input name="email" type="email"></label>
+            <label>Address<input name="address"></label>
+            <label>Status<select name="status"><option>ACTIVE</option><option>INACTIVE</option></select></label>
+            <button class="button" type="submit">Save supplier</button>
+          </form>
+          <article class="panel table-panel"><h3>Supplier records</h3><div id="suppliersTable" class="table-wrap"></div></article>
+        </div>
+      </section>
+
+      <section id="page-materials" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Catalog</p><h2>Materials</h2></div></div>
+        <div class="content-grid">
+          <form id="materialForm" class="panel form-grid">
+            <h3>Add material</h3>
+            <label>Name<input name="materialName" required></label>
+            <label>Code<input name="materialCode" required></label>
+            <label>Type<input name="materialType"></label>
+            <label>Unit
+              <select name="unit">
+                <option>KG</option><option>GRAM</option><option>LITER</option><option>ML</option>
+                <option>PIECE</option><option>METER</option><option>CM</option><option>MM</option><option>TON</option>
+              </select>
+            </label>
+            <label>Unit cost<input name="unitCost" type="number" min="0" step="0.0001" value="0" required></label>
+            <label>Supplier<select id="materialSupplier" name="supplierId"><option value="">No supplier</option></select></label>
+            <label>Status<select name="status"><option>ACTIVE</option><option>INACTIVE</option></select></label>
+            <button class="button" type="submit">Save material</button>
+          </form>
+          <article class="panel table-panel"><h3>Material records</h3><div id="materialsTable" class="table-wrap"></div></article>
+        </div>
+      </section>
+
+      <section id="page-products" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Catalog</p><h2>Products</h2></div></div>
+        <div class="content-grid">
+          <form id="productForm" class="panel form-grid">
+            <h3>Add product</h3>
+            <label>Product code<input name="productCode" required></label>
+            <label>Product name<input name="productName" required></label>
+            <label>Product type
+              <select name="productType">
+                <option>PREFORM</option><option selected>BOTTLE</option><option>JAR</option><option>CAP</option><option>LID</option>
+              </select>
+            </label>
+            <label>Material<input name="material" placeholder="PET, HDPE, PP"></label>
+            <label>Weight (g)<input name="weightG" type="number" min="0" step="0.001"></label>
+            <label>Capacity (ml)<input name="capacityMl" type="number" min="0" step="0.01"></label>
+            <label>Height (mm)<input name="heightMm" type="number" min="0" step="0.01"></label>
+            <label>Diameter (mm)<input name="diameterMm" type="number" min="0" step="0.01"></label>
+            <label>Neck finish<input name="neckFinish" placeholder="28mm"></label>
+            <label>Unit cost<input name="unitCost" type="number" min="0" step="0.0001" value="0" required></label>
+            <label>Status<select name="status"><option>ACTIVE</option><option>INACTIVE</option></select></label>
+            <button class="button" type="submit">Save product</button>
+          </form>
+          <article class="panel table-panel"><h3>Product records</h3><div id="productsTable" class="table-wrap"></div></article>
+        </div>
+      </section>
+
+      <section id="page-inventory" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Stock control</p><h2>Inventory</h2></div></div>
+        <div class="stats-grid compact">
+          <article class="stat-card"><span>Estimated inventory value</span><strong id="inventoryValue">-</strong></article>
+          <article class="stat-card"><span>Low-stock records</span><strong id="lowStockCount">-</strong></article>
+        </div>
+        <article class="panel table-panel"><h3>Available stock</h3><div id="inventoryTable" class="table-wrap"></div></article>
+        <article class="panel table-panel"><h3>Items at or below minimum stock</h3><div id="lowStockTable" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-purchases" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Procurement</p><h2>Purchases</h2></div></div>
+        <div class="content-grid">
+          <form id="purchaseForm" class="panel form-grid">
+            <h3>Record purchase</h3>
+            <label>Supplier<select id="purchaseSupplier" name="supplierId" required></select></label>
+            <label>Purchase item
+              <select id="purchaseItem" name="purchaseItem" required></select>
+            </label>
+            <label>Quantity<input name="quantity" type="number" min="0.0001" step="0.0001" required></label>
+            <label>Unit price<input name="unitPrice" type="number" min="0" step="0.0001" required></label>
+            <label>Purchase date<input id="purchaseDate" name="purchaseDate" type="date" required></label>
+            <label>Remarks<input name="remarks"></label>
+            <button class="button" type="submit">Save purchase and add stock</button>
+          </form>
+          <article class="panel table-panel"><h3>Purchase records</h3><div id="purchasesTable" class="table-wrap"></div></article>
+        </div>
+      </section>
+
+      <section id="page-production" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Manufacturing</p><h2>Production</h2></div></div>
+        <div class="content-grid">
+          <form id="productionForm" class="panel form-grid">
+            <h3>Plan production</h3>
+            <label>Product<select id="productionProduct" name="productId" required></select></label>
+            <label>Quantity planned<input name="quantityPlanned" type="number" min="0.0001" step="0.0001" required></label>
+            <label>Production date<input id="productionDate" name="productionDate" type="date" required></label>
+            <label>Created by<select id="productionUser" name="createdBy" required></select></label>
+            <label>Remarks<input name="remarks"></label>
+            <button class="button" type="submit">Plan production</button>
+          </form>
+          <form id="completeProductionForm" class="panel form-grid">
+            <h3>Complete a production order</h3>
+            <label>Planned order<select id="productionOrder" name="productionId" required></select></label>
+            <label>Quantity produced<input id="quantityProduced" name="quantityProduced" type="number" min="0" step="0.0001" required></label>
+            <label>Quantity rejected<input name="quantityRejected" type="number" min="0" step="0.0001" value="0" required></label>
+            <label>Remarks<input name="completionRemarks"></label>
+            <button class="button" type="submit">Complete and update stock</button>
+          </form>
+        </div>
+        <article class="panel table-panel"><h3>Production orders</h3><div id="productionTable" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-engineering" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Product engineering</p><h2>BOM & compatibility</h2></div></div>
+        <div class="content-grid">
+          <form id="bomForm" class="panel form-grid">
+            <h3>Add bill of materials</h3>
+            <label>Product<select id="bomProduct" name="productId" required></select></label>
+            <label>Material<select id="bomMaterial" name="materialId" required></select></label>
+            <label>Quantity required<input name="quantityRequired" type="number" min="0.0001" step="0.0001" required></label>
+            <label>Unit<input name="unit" value="KG" required></label>
+            <label>Wastage (%)<input name="wastagePercentage" type="number" min="0" max="100" step="0.01" value="0" required></label>
+            <button class="button" type="submit">Save BOM row</button>
+            <label>Requirement quantity<input id="requirementQuantity" type="number" min="0.0001" step="0.0001" value="1"></label>
+            <button id="requirementsButton" class="button secondary" type="button">Calculate requirements</button>
+            <div id="bomOutput" class="result-box" aria-live="polite"></div>
+          </form>
+          <form id="compatibilityForm" class="panel form-grid">
+            <h3>Add product compatibility</h3>
+            <label>Container<select id="compatibilityContainer" name="containerId" required></select></label>
+            <label>Component<select id="compatibilityComponent" name="componentId" required></select></label>
+            <label>Compatibility type
+              <select name="compatibilityType">
+                <option>CAP_FIT</option><option>LID_FIT</option><option>PREFORM_FIT</option>
+              </select>
+            </label>
+            <label>Notes<input name="notes"></label>
+            <button class="button" type="submit">Save compatibility</button>
+          </form>
+        </div>
+        <article class="panel table-panel"><h3>Compatibility records</h3><div id="compatibilityTable" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-reports" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Analysis</p><h2>Reports</h2></div></div>
+        <div class="report-buttons">
+          <button class="button secondary" data-report="stock-summary" type="button">Stock summary</button>
+          <button class="button secondary" data-report="production-summary" type="button">Production summary</button>
+          <button class="button secondary" data-report="purchase-summary" type="button">Purchase summary</button>
+          <button class="button secondary" data-report="material-consumption" type="button">Material consumption</button>
+        </div>
+        <article class="panel"><h3 id="reportTitle">Choose a report</h3><pre id="reportOutput" class="report-output">Report results appear here.</pre></article>
+      </section>
+
+      <section id="page-database-demos" class="page" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">Advanced database</p><h2>Oracle Spatial & PL/SQL demonstrations</h2></div>
+        </div>
+        <div class="content-grid">
+          <article class="panel form-grid">
+            <h3>Oracle Spatial: supplier points</h3>
+            <p>Create an SRID 4326 point, then compare supplier locations with a facility using Oracle Spatial distance operators.</p>
+            <button id="loadSpatialButton" class="button secondary" type="button">Load facilities and locations</button>
+            <form id="spatialLocationForm" class="form-grid">
+              <label>Supplier<select id="spatialSupplier" name="supplierId" required></select></label>
+              <label>Location name<input name="locationName" required></label>
+              <label>Address<input name="address"></label>
+              <label>City<input name="city"></label>
+              <label>State<input name="state"></label>
+              <label>Country<input name="country" value="India"></label>
+              <label>Postal code<input name="postalCode"></label>
+              <label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" required></label>
+              <label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" required></label>
+              <button class="button" type="submit">Save spatial point</button>
+            </form>
+            <div id="spatialLocationsTable" class="table-wrap"></div>
+          </article>
+          <article class="panel form-grid">
+            <h3>Spatial search</h3>
+            <p>Run <code>SDO_WITHIN_DISTANCE</code> for a radius or <code>SDO_NN</code> for nearest suppliers.</p>
+            <label>Facility<select id="spatialFacility" required></select></label>
+            <label>Radius (km)<input id="spatialDistance" type="number" min="0.01" max="5000" step="any" value="50"></label>
+            <div class="report-buttons">
+              <button id="spatialRadiusButton" class="button" type="button">Find within radius</button>
+              <button id="spatialNearestButton" class="button secondary" type="button">Find nearest 5</button>
+            </div>
+            <div id="spatialResults" class="table-wrap"></div>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel form-grid">
+            <h3>PL/SQL functions and package</h3>
+            <p>Compare standalone PL/SQL functions with <code>pkg_packaging_management</code> for a product and planned quantity.</p>
+            <label>Product<select id="plsqlProduct" required></select></label>
+            <label>Planned quantity<input id="plsqlQuantity" type="number" min="0.0001" step="any" value="100" required></label>
+            <div class="report-buttons">
+              <button id="plsqlAnalysisButton" class="button" type="button">Run function checks</button>
+              <button id="plsqlRequirementsButton" class="button secondary" type="button">Run material procedure</button>
+            </div>
+            <h3>PL/SQL inventory examples</h3>
+            <div class="report-buttons">
+              <button id="plsqlValueButton" class="button secondary" type="button">Run inventory value functions</button>
+              <button id="plsqlAvailableStockButton" class="button secondary" type="button">Run available-stock procedure</button>
+              <button id="plsqlValuationButton" class="button secondary" type="button">Run valuation procedure</button>
+              <button id="plsqlLowStockButton" class="button secondary" type="button">Run low-stock procedure</button>
+            </div>
+            <pre id="plsqlOutput" class="report-output">Choose a PL/SQL demonstration.</pre>
+            <p class="help-text">Completion procedures that change purchases, production, or inventory are intentionally not run from this demo.</p>
+          </article>
+          <article class="panel">
+            <h3>What these examples demonstrate</h3>
+            <ul>
+              <li><strong>Spatial:</strong> points stored as <code>SDO_GEOMETRY</code>, WGS 84 SRID 4326, a spatial index, within-distance filtering, and nearest-neighbour search.</li>
+              <li><strong>PL/SQL functions:</strong> scalar results for estimated material cost, stock availability, and BOM completeness.</li>
+              <li><strong>PL/SQL procedures:</strong> <code>SYS_REFCURSOR</code> results for material requirements, available stock, stock valuation, and low-stock items.</li>
+              <li><strong>Package:</strong> compares package functions with standalone functions.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

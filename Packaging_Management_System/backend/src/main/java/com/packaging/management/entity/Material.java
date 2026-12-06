@@ -11,6 +11,8 @@ public class Material {
  @Column(name="material_type") private String materialType;
  private String unit;
  @Column(name="unit_cost") private BigDecimal unitCost;
- @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="supplier_id") private Supplier supplier;
+ @ManyToOne(fetch = FetchType.EAGER)
+ @JoinColumn(name="supplier_id")
+ private Supplier supplier;
  private String status;
 }

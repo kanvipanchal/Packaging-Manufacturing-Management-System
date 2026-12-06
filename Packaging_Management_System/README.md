@@ -52,7 +52,7 @@ EXIT;
 Use the project runner to pass database credentials to Maven:
 
 ```powershell
-cd "C:\Users\Temp kanvi\Desktop\DATABASE\Packaging_Management_System\backend"
+cd "C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend"
 .\run-backend.ps1
 ```
 
@@ -64,6 +64,18 @@ for the current process:
 ```
 
 The seed administrator is `admin` with password `Admin@123`.
+
+## Web frontend
+
+The basic web application is served by Spring Boot at `http://localhost:8081/`. Start the backend with the command above, open that URL, and sign in with the seeded administrator or a registered account. The frontend calls the same backend and database APIs; no separate frontend server or CORS configuration is needed.
+
+### Spatial and PL/SQL demos
+
+After signing in, open **Spatial & PL/SQL demos**. Load the spatial data, add a supplier location using longitude and latitude, then search within a radius or find the nearest suppliers. The location is stored as an Oracle `SDO_GEOMETRY` point (WGS 84, SRID 4326).
+
+The same page runs read-only PL/SQL functions, the `pkg_packaging_management` package, and cursor-returning procedures for material requirements, available stock, inventory valuation, and low stock. Completion procedures that change inventory are not exposed by the demo. These examples require the Oracle Spatial objects from `06_spatial.sql` and the routines from `08_plsql_procedures.sql`, `09_functions.sql`, and `11_packages.sql`. If those objects were already installed, re-run the updated `08_plsql_procedures.sql` to compile the corrected `calculate_production_materials` procedure before using that button.
+
+For the Spatial walkthrough, including sample coordinates and expected query results, see [SPATIAL_DATABASE_DEMO.md](./docs/SPATIAL_DATABASE_DEMO.md).
 
 ## API base
 

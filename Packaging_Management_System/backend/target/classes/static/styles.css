@@ -1,0 +1,106 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1d2939;
+  background: #f3f6fa;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 320px; }
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem clamp(1rem, 4vw, 3rem);
+  color: white;
+  background: #173b57;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin-bottom: 0; font-size: clamp(1.25rem, 3vw, 1.8rem); }
+h2 { margin-bottom: 0; font-size: 1.45rem; }
+h3 { margin-bottom: .35rem; font-size: 1.05rem; }
+.eyebrow { margin-bottom: .3rem; color: #597187; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.site-header .eyebrow { color: #b7d2e3; }
+
+main { width: min(1500px, 100%); margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem; }
+[hidden] { display: none !important; }
+
+.panel, .stat-card {
+  border: 1px solid #dfe6ee;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(24, 49, 72, .04);
+}
+.panel { padding: 1.2rem; }
+.auth-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: 2rem; max-width: 900px; margin: 3rem auto; padding: clamp(1.25rem, 4vw, 2.5rem); }
+.auth-copy { align-self: center; }
+.auth-copy h2 { margin: .6rem 0; font-size: 1.8rem; }
+.auth-copy p:last-child { color: #596a7b; line-height: 1.6; }
+
+.form-grid { display: grid; align-content: start; gap: .85rem; }
+.form-grid h3 { margin-bottom: .15rem; }
+label { display: grid; gap: .35rem; color: #34495e; font-size: .88rem; font-weight: 600; }
+input, select {
+  width: 100%;
+  min-height: 40px;
+  padding: .55rem .65rem;
+  border: 1px solid #cbd5df;
+  border-radius: 6px;
+  color: #1d2939;
+  background: white;
+  font: inherit;
+}
+input:focus, select:focus { outline: 2px solid #89b7d4; outline-offset: 1px; }
+
+.button, .tab, .text-button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  padding: .6rem .9rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+.button { color: white; background: #17648e; }
+.button:hover { background: #104d70; }
+.button.secondary { color: #25465e; background: #e7eef4; }
+.button.secondary:hover { background: #d7e3ed; }
+.text-button { color: #17648e; background: transparent; }
+
+.notice { margin-bottom: 1rem; padding: .8rem 1rem; border-radius: 7px; color: #174e34; background: #e1f4e9; }
+.notice.error { color: #7d2424; background: #fde7e7; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.4rem; }
+.tab { color: #36536b; background: #e5ebf1; }
+.tab.active { color: white; background: #17648e; }
+.page { display: grid; gap: 1.1rem; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; }
+.stats-grid.compact { margin-bottom: .2rem; }
+.stat-card { display: grid; gap: .6rem; padding: 1rem 1.1rem; }
+.stat-card span { color: #596a7b; font-size: .85rem; }
+.stat-card strong { color: #173b57; font-size: 1.7rem; }
+.content-grid { display: grid; grid-template-columns: minmax(260px, 350px) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.table-panel { min-width: 0; }
+.table-wrap { overflow-x: auto; margin-top: .8rem; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td { padding: .65rem .7rem; border-bottom: 1px solid #e6ebf0; text-align: left; vertical-align: top; }
+th { color: #496176; background: #f6f8fa; font-size: .78rem; white-space: nowrap; }
+td { max-width: 300px; overflow-wrap: anywhere; }
+.empty-cell { color: #657587; text-align: center; }
+.report-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.report-output, .result-box { overflow: auto; max-height: 420px; padding: .8rem; border-radius: 6px; background: #f5f7f9; font: .85rem/1.5 Consolas, monospace; white-space: pre-wrap; }
+.result-box:empty { display: none; }
+.help-text { margin-bottom: 0; color: #596a7b; font-size: .85rem; line-height: 1.5; }
+code { padding: .1rem .25rem; border-radius: 3px; background: #eef2f5; font-family: Consolas, monospace; }
+
+@media (max-width: 760px) {
+  .auth-panel, .content-grid { grid-template-columns: 1fr; }
+  .section-heading { align-items: flex-start; }
+  .site-header { align-items: flex-start; }
+}

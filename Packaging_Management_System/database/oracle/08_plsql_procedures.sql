@@ -368,9 +368,16 @@ CREATE OR REPLACE PROCEDURE calculate_production_materials (
     p_quantity      IN NUMBER,
     p_result_cursor OUT SYS_REFCURSOR
 ) IS
+    v_product_count NUMBER;
 BEGIN
     -- Validate product
-    IF NOT EXISTS (SELECT 1 FROM PRODUCTS WHERE product_id = p_product_id AND status = 'ACTIVE') THEN
+    SELECT COUNT(*)
+    INTO v_product_count
+    FROM PRODUCTS
+    WHERE product_id = p_product_id
+      AND status = 'ACTIVE';
+
+    IF v_product_count = 0 THEN
         RAISE_APPLICATION_ERROR(-20040, 'Product not found or inactive: ' || p_product_id);
     END IF;
 

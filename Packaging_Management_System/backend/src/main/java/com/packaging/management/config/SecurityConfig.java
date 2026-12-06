@@ -11,7 +11,9 @@ public class SecurityConfig {
  @Bean AuthenticationManager authenticationManager(AuthenticationConfiguration c)throws Exception{return c.getAuthenticationManager();}
  @Bean SecurityFilterChain chain(HttpSecurity http)throws Exception{
   http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-   .authorizeHttpRequests(a->a.requestMatchers("/api/auth/**").permitAll().anyRequest().authenticated())
+   .authorizeHttpRequests(a -> a
+    .requestMatchers("/", "/index.html", "/app.js", "/styles.css", "/api/auth/**").permitAll()
+    .anyRequest().authenticated())
    .addFilterBefore(jwtFilter,UsernamePasswordAuthenticationFilter.class);
   return http.build();
  }
