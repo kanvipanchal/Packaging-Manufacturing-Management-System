@@ -19,11 +19,11 @@
     { "key": "token", "value": "" },
     { "key": "userId", "value": "1" },
     { "key": "supplierId", "value": "1" },
-    { "key": "materialId", "value": "1" },
+    { "key": "materialId", "value": "2" },
     { "key": "productId", "value": "6" },
-    { "key": "componentProductId", "value": "14" },
+    { "key": "componentProductId", "value": "15" },
     { "key": "purchaseId", "value": "1" },
-    { "key": "productionId", "value": "1" },
+    { "key": "productionId", "value": "" },
     { "key": "deleteSupplierId", "value": "" },
     { "key": "deleteMaterialId", "value": "" },
     { "key": "deleteProductId", "value": "" }
@@ -436,6 +436,99 @@
         {
           "name": "Material consumption",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/material-consumption" }
+        }
+      ]
+    },
+    {
+      "name": "Prepare disposable records (run last before DELETE)",
+      "item": [
+        {
+          "name": "Create disposable supplier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierName\": \"Postman Disposable Supplier {{$timestamp}}\",\n  \"contactPerson\": \"Disposable Test Contact\",\n  \"phone\": \"+1-555-010-9876\",\n  \"email\": \"disposable.supplier.{{$timestamp}}@example.com\",\n  \"address\": \"Disposable test record\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/suppliers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('deleteSupplierId', id);",
+                  "  pm.collectionVariables.set('supplierId', id);",
+                  "  if (pm.environment.name) {",
+                  "    pm.environment.set('deleteSupplierId', id);",
+                  "    pm.environment.set('supplierId', id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create disposable material",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"materialName\": \"Disposable Test Material {{$timestamp}}\",\n  \"materialCode\": \"MAT-DISPOSABLE-{{$timestamp}}\",\n  \"materialType\": \"PET\",\n  \"unit\": \"KG\",\n  \"unitCost\": 1,\n  \"supplier\": { \"id\": {{supplierId}} },\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/materials"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('deleteMaterialId', id);",
+                  "  if (pm.environment.name) pm.environment.set('deleteMaterialId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create disposable product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"CAP-DISPOSABLE-{{$timestamp}}\",\n  \"productName\": \"Disposable Test Cap\",\n  \"productType\": \"CAP\",\n  \"material\": \"PP\",\n  \"weightG\": 2,\n  \"heightMm\": 12,\n  \"diameterMm\": 28,\n  \"neckFinish\": \"28mm\",\n  \"unitCost\": 0.1,\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const id = pm.response.json().id;",
+                  "  pm.collectionVariables.set('deleteProductId', id);",
+                  "  if (pm.environment.name) pm.environment.set('deleteProductId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
