@@ -139,4 +139,246 @@ INSERT INTO PRODUCTION (production_number, product_id, quantity_planned, quantit
 INSERT INTO PRODUCTION (production_number, product_id, quantity_planned, quantity_produced, quantity_rejected, production_date, production_status, remarks, created_by) VALUES
 ('PROD-2026-002', 11, 500, 480, 20, DATE '2026-11-18', 'COMPLETED', '500ml jar production run', 1);
 
+-- Top up the 10 core business tables so each has at least 25 sample records.
+DECLARE
+    v_count NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_count FROM USERS;
+    WHILE v_count < 25 LOOP
+        INSERT INTO USERS (full_name, username, email, password, role)
+        VALUES (
+            'Seed User ' || LPAD(v_count + 1, 2, '0'),
+            'seeduser' || LPAD(v_count + 1, 2, '0'),
+            'seeduser' || LPAD(v_count + 1, 2, '0') || '@packaging.local',
+            '$2a$10$047BPMMdzxOa1uwXBApaaeqrRvMvh9LeHMoYnaLF9qzGHeUl9ovx6',
+            CASE MOD(v_count, 4)
+                WHEN 0 THEN 'ADMIN'
+                WHEN 1 THEN 'MANAGER'
+                WHEN 2 THEN 'INVENTORY_STAFF'
+                ELSE 'PRODUCTION_STAFF'
+            END
+        );
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM SUPPLIERS;
+    WHILE v_count < 25 LOOP
+        INSERT INTO SUPPLIERS (supplier_name, contact_person, phone, email, address, status)
+        VALUES (
+            'Seed Supplier ' || LPAD(v_count + 1, 2, '0'),
+            'Contact Person ' || LPAD(v_count + 1, 2, '0'),
+            '+91-98' || LPAD(v_count + 1, 8, '0'),
+            'supplier' || LPAD(v_count + 1, 2, '0') || '@packaging.example',
+            'Industrial Zone ' || LPAD(v_count + 1, 2, '0'),
+            'ACTIVE'
+        );
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM MATERIALS;
+    WHILE v_count < 25 LOOP
+        INSERT INTO MATERIALS (material_name, material_code, material_type, unit, unit_cost, supplier_id, status)
+        VALUES (
+            'Seed Polymer Material ' || LPAD(v_count + 1, 2, '0'),
+            'MAT-SEED-' || LPAD(v_count + 1, 3, '0'),
+            CASE MOD(v_count, 3)
+                WHEN 0 THEN 'PET'
+                WHEN 1 THEN 'HDPE'
+                ELSE 'PP'
+            END,
+            'KG',
+            90 + v_count,
+            MOD(v_count, 25) + 1,
+            'ACTIVE'
+        );
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM PRODUCTS;
+    WHILE v_count < 25 LOOP
+        INSERT INTO PRODUCTS (
+            product_code, product_name, product_type, material, weight_g,
+            capacity_ml, height_mm, diameter_mm, neck_finish, unit_cost, status
+        )
+        VALUES (
+            'CAP-SEED-' || LPAD(v_count + 1, 2, '0'),
+            '28mm Seed Bottle Cap ' || LPAD(v_count + 1, 2, '0'),
+            'CAP',
+            'PP',
+            2.4 + (v_count - 21) * 0.2,
+            NULL,
+            12,
+            28,
+            '28mm',
+            0.75 + (v_count - 21) * 0.05,
+            'ACTIVE'
+        );
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM INVENTORY;
+    FOR r IN (
+        SELECT item.product_id, item.material_id, item.unit
+        FROM (
+            SELECT product_id, CAST(NULL AS NUMBER) AS material_id, 'PIECE' AS unit
+            FROM PRODUCTS
+            UNION ALL
+            SELECT CAST(NULL AS NUMBER) AS product_id, material_id, unit
+            FROM MATERIALS
+        ) item
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM INVENTORY i
+            WHERE (item.product_id IS NOT NULL AND i.product_id = item.product_id)
+               OR (item.material_id IS NOT NULL AND i.material_id = item.material_id)
+        )
+        ORDER BY item.product_id NULLS FIRST, item.material_id
+    ) LOOP
+        EXIT WHEN v_count >= 25;
+        INSERT INTO INVENTORY (
+            product_id, material_id, quantity_available, minimum_stock, unit
+        )
+        VALUES (
+            r.product_id,
+            r.material_id,
+            0,
+            CASE WHEN r.product_id IS NULL THEN 50 ELSE 100 END,
+            r.unit
+        );
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM PRODUCT_COMPATIBILITY;
+    FOR r IN (
+        SELECT c.product_id AS container_id,
+               x.product_id AS component_id,
+               x.product_type AS component_type
+        FROM PRODUCTS c
+        JOIN PRODUCTS x ON x.neck_finish = c.neck_finish
+        WHERE c.product_type IN ('BOTTLE', 'JAR')
+          AND ((c.product_type = 'BOTTLE' AND x.product_type IN ('CAP', 'PREFORM'))
+            OR (c.product_type = 'JAR' AND x.product_type = 'LID'))
+          AND NOT EXISTS (
+              SELECT 1
+              FROM PRODUCT_COMPATIBILITY pc
+              WHERE pc.container_product_id = c.product_id
+                AND pc.component_product_id = x.product_id
+          )
+        ORDER BY c.product_id, x.product_id
+    ) LOOP
+        EXIT WHEN v_count >= 25;
+        INSERT INTO PRODUCT_COMPATIBILITY (
+            container_product_id, component_product_id, compatibility_type, notes
+        )
+        VALUES (
+            r.container_id,
+            r.component_id,
+            CASE r.component_type
+                WHEN 'CAP' THEN 'CAP_FIT'
+                WHEN 'LID' THEN 'LID_FIT'
+                ELSE 'PREFORM_FIT'
+            END,
+            'Seed compatibility for matching neck finish'
+        );
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM BILL_OF_MATERIALS;
+    FOR r IN (
+        SELECT p.product_id, m.material_id
+        FROM PRODUCTS p
+        CROSS JOIN MATERIALS m
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM BILL_OF_MATERIALS b
+            WHERE b.product_id = p.product_id
+              AND b.material_id = m.material_id
+        )
+        ORDER BY p.product_id, m.material_id
+    ) LOOP
+        EXIT WHEN v_count >= 25;
+        INSERT INTO BILL_OF_MATERIALS (
+            product_id, material_id, quantity_required, unit, wastage_percentage
+        )
+        VALUES (r.product_id, r.material_id, 0.025, 'KG', 3);
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM PURCHASES;
+    WHILE v_count < 25 LOOP
+        INSERT INTO PURCHASES (
+            supplier_id, purchase_number, purchase_date, total_amount, purchase_status, remarks
+        )
+        VALUES (
+            MOD(v_count, 25) + 1,
+            'PO-SEED-2026-' || LPAD(v_count + 1, 3, '0'),
+            DATE '2026-11-01' + MOD(v_count, 30),
+            0,
+            CASE MOD(v_count, 3)
+                WHEN 0 THEN 'PENDING'
+                WHEN 1 THEN 'COMPLETED'
+                ELSE 'CANCELLED'
+            END,
+            'Seed purchase order'
+        );
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM PURCHASE_ITEMS;
+    FOR r IN (
+        SELECT p.purchase_id, m.material_id, m.unit_cost
+        FROM PURCHASES p
+        CROSS JOIN MATERIALS m
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM PURCHASE_ITEMS pi
+            WHERE pi.purchase_id = p.purchase_id
+              AND pi.material_id = m.material_id
+        )
+        ORDER BY p.purchase_id, m.material_id
+    ) LOOP
+        EXIT WHEN v_count >= 25;
+        INSERT INTO PURCHASE_ITEMS (purchase_id, material_id, quantity, unit_price)
+        VALUES (r.purchase_id, r.material_id, 10, r.unit_cost);
+        v_count := v_count + 1;
+    END LOOP;
+
+    SELECT COUNT(*) INTO v_count FROM PRODUCTION;
+    WHILE v_count < 25 LOOP
+        INSERT INTO PRODUCTION (
+            production_number, product_id, quantity_planned, quantity_produced,
+            quantity_rejected, production_date, production_status, remarks, created_by
+        )
+        VALUES (
+            'PROD-SEED-' || LPAD(v_count + 1, 3, '0'),
+            MOD(v_count, 25) + 1,
+            1000,
+            950,
+            50,
+            DATE '2026-11-20' + MOD(v_count, 30),
+            CASE MOD(v_count, 3)
+                WHEN 0 THEN 'PLANNED'
+                WHEN 1 THEN 'IN_PROGRESS'
+                ELSE 'COMPLETED'
+            END,
+            'Seed production run',
+            MOD(v_count, 25) + 1
+        );
+        v_count := v_count + 1;
+    END LOOP;
+END;
+/
+
 COMMIT;
+
+SELECT 'USERS' AS table_name, COUNT(*) AS record_count FROM USERS
+UNION ALL SELECT 'SUPPLIERS', COUNT(*) FROM SUPPLIERS
+UNION ALL SELECT 'MATERIALS', COUNT(*) FROM MATERIALS
+UNION ALL SELECT 'PRODUCTS', COUNT(*) FROM PRODUCTS
+UNION ALL SELECT 'PRODUCT_COMPATIBILITY', COUNT(*) FROM PRODUCT_COMPATIBILITY
+UNION ALL SELECT 'BILL_OF_MATERIALS', COUNT(*) FROM BILL_OF_MATERIALS
+UNION ALL SELECT 'PURCHASES', COUNT(*) FROM PURCHASES
+UNION ALL SELECT 'PURCHASE_ITEMS', COUNT(*) FROM PURCHASE_ITEMS
+UNION ALL SELECT 'INVENTORY', COUNT(*) FROM INVENTORY
+UNION ALL SELECT 'PRODUCTION', COUNT(*) FROM PRODUCTION
+ORDER BY table_name;

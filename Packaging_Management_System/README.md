@@ -11,6 +11,7 @@ A Java 21/Spring Boot 3 project for managing packaging manufacturing, suppliers,
 - `postman/` - API collection
 
 This project has exactly 10 main relational business tables. Spatial, JSON, audit and object-relational demonstrations use supporting structures.
+The Oracle seed script provides at least 25 records in each of the 10 main tables. The MySQL demo seed data also provides at least 25 records in each of its three tables.
 
 ## Oracle setup
 

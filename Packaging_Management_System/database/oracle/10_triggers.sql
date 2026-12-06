@@ -66,26 +66,38 @@ END;
 -- 5. TRIGGER: Update Purchase Total Amount on Item Insert/Update/Delete
 -- ============================================================================
 CREATE OR REPLACE TRIGGER trg_purchase_items_total
-AFTER INSERT OR UPDATE OR DELETE ON PURCHASE_ITEMS
-FOR EACH ROW
-DECLARE
-    v_total NUMBER(14,2);
-BEGIN
-    IF INSERTING OR UPDATING THEN
-        SELECT COALESCE(SUM(total_price), 0)
-        INTO v_total
-        FROM PURCHASE_ITEMS
-        WHERE purchase_id = :NEW.purchase_id;
-    ELSIF DELETING THEN
-        SELECT COALESCE(SUM(total_price), 0)
-        INTO v_total
-        FROM PURCHASE_ITEMS
-        WHERE purchase_id = :OLD.purchase_id;
-    END IF;
+FOR INSERT OR UPDATE OR DELETE ON PURCHASE_ITEMS
+COMPOUND TRIGGER
+    TYPE t_purchase_ids IS TABLE OF BOOLEAN INDEX BY PLS_INTEGER;
+    g_purchase_ids t_purchase_ids;
 
-    UPDATE PURCHASES
-    SET total_amount = v_total
-    WHERE purchase_id = COALESCE(:NEW.purchase_id, :OLD.purchase_id);
+    AFTER EACH ROW IS
+    BEGIN
+        IF INSERTING OR UPDATING THEN
+            g_purchase_ids(:NEW.purchase_id) := TRUE;
+        END IF;
+
+        IF DELETING OR UPDATING THEN
+            g_purchase_ids(:OLD.purchase_id) := TRUE;
+        END IF;
+    END AFTER EACH ROW;
+
+    AFTER STATEMENT IS
+        v_purchase_id PLS_INTEGER;
+    BEGIN
+        v_purchase_id := g_purchase_ids.FIRST;
+        WHILE v_purchase_id IS NOT NULL LOOP
+            UPDATE PURCHASES p
+            SET total_amount = (
+                SELECT COALESCE(SUM(pi.total_price), 0)
+                FROM PURCHASE_ITEMS pi
+                WHERE pi.purchase_id = v_purchase_id
+            )
+            WHERE p.purchase_id = v_purchase_id;
+
+            v_purchase_id := g_purchase_ids.NEXT(v_purchase_id);
+        END LOOP;
+    END AFTER STATEMENT;
 END;
 /
 

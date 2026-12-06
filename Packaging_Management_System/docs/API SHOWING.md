@@ -10,7 +10,7 @@ This guide follows the current Spring Boot controllers and Oracle schema. Use th
 
 1. Start Oracle and make sure the application schema/user `PACKAGING_ADMIN` exists.
 2. Connect to that schema in SQL*Plus.
-3. From the `database\oracle` directory, run scripts `01_schema.sql` through `12_seed_data.sql` in numeric order. The seed script creates sample suppliers, materials, products, inventory and an admin user. Run it only once after creating the schema.
+3. From the `database\oracle` directory, run scripts `01_schema.sql` through `12_seed_data.sql` in numeric order. The seed script creates at least 25 records in each of the 10 core business tables, including suppliers, materials, products, inventory and an admin user. Run it only once after creating the schema.
 4. `01_schema.sql` drops and recreates the application's tables. **Do not run it against data you need to keep.**
 5. `13_practical_queries.sql` is optional SQL practice; it is not needed to start or test the API.
 
@@ -32,6 +32,8 @@ For example, from SQL*Plus with the current directory set to `database\oracle`:
 ```
 
 The backend uses `spring.jpa.hibernate.ddl-auto=validate`; it checks the schema but does not create it.
+
+After running `12_seed_data.sql`, the script prints a count for each core table. Confirm that every count is at least 25 before starting the API. IDs in an existing database may differ from the examples below, so use the GET requests to find actual IDs.
 
 Run these scripts only for a fresh database. If you already have project data, do not rerun `01_schema.sql` or `12_seed_data.sql`: the first drops the tables and the second inserts duplicate sample rows. The corrected admin hash in `12_seed_data.sql` does not update an existing `admin` row; for an existing database, either register a new staff user and log in with it, or update the seeded admin password deliberately.
 

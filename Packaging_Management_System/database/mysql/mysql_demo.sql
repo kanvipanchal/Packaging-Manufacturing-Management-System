@@ -27,13 +27,45 @@ CREATE TABLE inventory (
 
 START TRANSACTION;
 INSERT INTO suppliers (supplier_name) VALUES ('Petro Polymers Ltd'), ('ColorTech Masterbatches'), ('PackComponents India');
+INSERT INTO suppliers (supplier_name)
+SELECT CONCAT('Seed Supplier ', LPAD(n, 2, '0'))
+FROM (
+    SELECT tens.digit * 10 + units.digit + 1 AS n
+    FROM
+        (SELECT 0 AS digit UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+         UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) units
+    CROSS JOIN
+        (SELECT 0 AS digit UNION ALL SELECT 1 UNION ALL SELECT 2) tens
+) numbers
+WHERE n BETWEEN 4 AND 25;
+
 INSERT INTO materials (material_code, material_name, unit, unit_cost, supplier_id)
 VALUES ('MAT-PET-001','Virgin PET Resin','KG',95.5000,1),
        ('MAT-HDPE-001','HDPE Resin','KG',112.0000,1),
        ('MAT-PP-001','Polypropylene Resin','KG',118.0000,1),
        ('MAT-MB-CLR','Clear Masterbatch','KG',180.0000,2);
+INSERT INTO materials (material_code, material_name, unit, unit_cost, supplier_id)
+SELECT CONCAT('MAT-SEED-', LPAD(n, 3, '0')),
+       CONCAT('Seed Material ', LPAD(n, 2, '0')),
+       'KG',
+       90 + n,
+       1 + MOD(n - 1, 25)
+FROM (
+    SELECT tens.digit * 10 + units.digit + 1 AS n
+    FROM
+        (SELECT 0 AS digit UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+         UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) units
+    CROSS JOIN
+        (SELECT 0 AS digit UNION ALL SELECT 1 UNION ALL SELECT 2) tens
+) numbers
+WHERE n BETWEEN 5 AND 25;
+
 INSERT INTO inventory (material_id, quantity_available, minimum_stock)
 VALUES (1,500,100),(2,300,75),(3,200,50),(4,80,20);
+INSERT INTO inventory (material_id, quantity_available, minimum_stock)
+SELECT material_id, 100 + material_id * 10, 50
+FROM materials
+WHERE material_id BETWEEN 5 AND 25;
 COMMIT;
 
 SELECT m.material_name, s.supplier_name
