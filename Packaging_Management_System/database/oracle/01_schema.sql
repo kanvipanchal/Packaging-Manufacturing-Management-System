@@ -144,8 +144,8 @@ CREATE TABLE PRODUCT_COMPATIBILITY (
     component_product_id  NUMBER NOT NULL,
     compatibility_type    VARCHAR2(30) NOT NULL CHECK (compatibility_type IN ('CAP_FIT', 'LID_FIT', 'PREFORM_FIT')),
     notes                 CLOB,
-    CONSTRAINT fk_compat_container FOREIGN KEY (container_product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE,
-    CONSTRAINT fk_compat_component FOREIGN KEY (component_product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE,
+    CONSTRAINT fk_compat_container FOREIGN KEY (container_product_id) REFERENCES PRODUCTS(product_id),
+    CONSTRAINT fk_compat_component FOREIGN KEY (component_product_id) REFERENCES PRODUCTS(product_id),
     CONSTRAINT uk_compatibility UNIQUE (container_product_id, component_product_id)
 );
 
@@ -162,8 +162,8 @@ CREATE TABLE BILL_OF_MATERIALS (
     unit                VARCHAR2(20) NOT NULL,
     wastage_percentage  NUMBER(5,2) DEFAULT 0,
     created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_bom_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE,
-    CONSTRAINT fk_bom_material FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id) ON DELETE CASCADE,
+    CONSTRAINT fk_bom_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id),
+    CONSTRAINT fk_bom_material FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id),
     CONSTRAINT uk_bom UNIQUE (product_id, material_id)
 );
 
@@ -197,8 +197,8 @@ CREATE TABLE PURCHASE_ITEMS (
     unit_price          NUMBER(12,4) NOT NULL,
     total_price         NUMBER(14,2) GENERATED ALWAYS AS (quantity * unit_price) VIRTUAL,
     CONSTRAINT fk_pi_purchase FOREIGN KEY (purchase_id) REFERENCES PURCHASES(purchase_id) ON DELETE CASCADE,
-    CONSTRAINT fk_pi_material FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id) ON DELETE SET NULL,
-    CONSTRAINT fk_pi_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE SET NULL,
+    CONSTRAINT fk_pi_material FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id),
+    CONSTRAINT fk_pi_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id),
     CONSTRAINT chk_pi_material_or_product CHECK (
         (material_id IS NOT NULL AND product_id IS NULL) OR
         (material_id IS NULL AND product_id IS NOT NULL)
@@ -218,8 +218,8 @@ CREATE TABLE INVENTORY (
     minimum_stock       NUMBER(12,4) DEFAULT 0,
     unit                VARCHAR2(20) NOT NULL,
     last_updated        TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_inv_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE,
-    CONSTRAINT fk_inv_material FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id) ON DELETE CASCADE,
+    CONSTRAINT fk_inv_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id),
+    CONSTRAINT fk_inv_material FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id),
     CONSTRAINT chk_inv_product_or_material CHECK (
         (product_id IS NOT NULL AND material_id IS NULL) OR
         (product_id IS NULL AND material_id IS NOT NULL)
@@ -243,7 +243,7 @@ CREATE TABLE PRODUCTION (
     remarks             CLOB,
     created_by          NUMBER NOT NULL,
     created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_prod_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE,
+    CONSTRAINT fk_prod_product FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id),
     CONSTRAINT fk_prod_user FOREIGN KEY (created_by) REFERENCES USERS(user_id) ON DELETE CASCADE
 );
 

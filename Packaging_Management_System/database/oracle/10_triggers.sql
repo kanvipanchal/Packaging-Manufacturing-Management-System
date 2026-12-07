@@ -2,6 +2,36 @@
 -- Packaging Manufacturing & Management System - PL/SQL Triggers
 -- ============================================================================
 
+-- Prevent row-level checks from querying child tables while foreign-key
+-- cascades are changing those same tables.
+ALTER TABLE PRODUCT_COMPATIBILITY DROP CONSTRAINT fk_compat_container;
+ALTER TABLE PRODUCT_COMPATIBILITY ADD CONSTRAINT fk_compat_container
+    FOREIGN KEY (container_product_id) REFERENCES PRODUCTS(product_id);
+ALTER TABLE PRODUCT_COMPATIBILITY DROP CONSTRAINT fk_compat_component;
+ALTER TABLE PRODUCT_COMPATIBILITY ADD CONSTRAINT fk_compat_component
+    FOREIGN KEY (component_product_id) REFERENCES PRODUCTS(product_id);
+ALTER TABLE BILL_OF_MATERIALS DROP CONSTRAINT fk_bom_product;
+ALTER TABLE BILL_OF_MATERIALS ADD CONSTRAINT fk_bom_product
+    FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id);
+ALTER TABLE BILL_OF_MATERIALS DROP CONSTRAINT fk_bom_material;
+ALTER TABLE BILL_OF_MATERIALS ADD CONSTRAINT fk_bom_material
+    FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id);
+ALTER TABLE PURCHASE_ITEMS DROP CONSTRAINT fk_pi_material;
+ALTER TABLE PURCHASE_ITEMS ADD CONSTRAINT fk_pi_material
+    FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id);
+ALTER TABLE PURCHASE_ITEMS DROP CONSTRAINT fk_pi_product;
+ALTER TABLE PURCHASE_ITEMS ADD CONSTRAINT fk_pi_product
+    FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id);
+ALTER TABLE INVENTORY DROP CONSTRAINT fk_inv_product;
+ALTER TABLE INVENTORY ADD CONSTRAINT fk_inv_product
+    FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id);
+ALTER TABLE INVENTORY DROP CONSTRAINT fk_inv_material;
+ALTER TABLE INVENTORY ADD CONSTRAINT fk_inv_material
+    FOREIGN KEY (material_id) REFERENCES MATERIALS(material_id);
+ALTER TABLE PRODUCTION DROP CONSTRAINT fk_prod_product;
+ALTER TABLE PRODUCTION ADD CONSTRAINT fk_prod_product
+    FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id);
+
 -- ============================================================================
 -- 1. TRIGGER: Update Inventory Last_Updated on Quantity Change
 -- ============================================================================
@@ -162,20 +192,27 @@ END;
 -- 9. TRIGGER: Log Production Completion (Audit)
 -- ============================================================================
 -- Create audit table first
-CREATE TABLE production_audit (
-    audit_id          NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    production_id     NUMBER NOT NULL,
-    production_number VARCHAR2(50),
-    product_id        NUMBER,
-    product_code      VARCHAR2(50),
-    old_status        VARCHAR2(20),
-    new_status        VARCHAR2(20),
-    quantity_planned  NUMBER,
-    quantity_produced NUMBER,
-    quantity_rejected NUMBER,
-    changed_by        NUMBER,
-    changed_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+BEGIN
+    EXECUTE IMMEDIATE q'[
+        CREATE TABLE production_audit (
+            audit_id          NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            production_id     NUMBER NOT NULL,
+            production_number VARCHAR2(50),
+            product_id        NUMBER,
+            product_code      VARCHAR2(50),
+            old_status        VARCHAR2(20),
+            new_status        VARCHAR2(20),
+            quantity_planned  NUMBER,
+            quantity_produced NUMBER,
+            quantity_rejected NUMBER,
+            changed_by        NUMBER,
+            changed_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ]';
+EXCEPTION WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
 
 CREATE OR REPLACE TRIGGER trg_production_audit
 AFTER UPDATE OF production_status, quantity_produced, quantity_rejected ON PRODUCTION
@@ -208,18 +245,25 @@ END;
 -- ============================================================================
 -- 10. TRIGGER: Log Inventory Changes (Audit)
 -- ============================================================================
-CREATE TABLE inventory_audit (
-    audit_id          NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    inventory_id      NUMBER NOT NULL,
-    item_type         VARCHAR2(20), -- 'PRODUCT' or 'MATERIAL'
-    item_code         VARCHAR2(50),
-    item_name         VARCHAR2(200),
-    old_quantity      NUMBER,
-    new_quantity      NUMBER,
-    change_reason     VARCHAR2(200),
-    changed_by        NUMBER,
-    changed_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+BEGIN
+    EXECUTE IMMEDIATE q'[
+        CREATE TABLE inventory_audit (
+            audit_id          NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            inventory_id      NUMBER NOT NULL,
+            item_type         VARCHAR2(20),
+            item_code         VARCHAR2(50),
+            item_name         VARCHAR2(200),
+            old_quantity      NUMBER,
+            new_quantity      NUMBER,
+            change_reason     VARCHAR2(200),
+            changed_by        NUMBER,
+            changed_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ]';
+EXCEPTION WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
 
 CREATE OR REPLACE TRIGGER trg_inventory_audit
 AFTER UPDATE OF quantity_available ON INVENTORY
@@ -243,7 +287,7 @@ BEGIN
 
             INSERT INTO inventory_audit (
                 inventory_id, item_type, item_code, item_name,
-                old_quantity, new_quantity, changed_by
+                old_quantity, new_quantity, changed_at
             ) VALUES (
                 :NEW.inventory_id, v_item_type, v_item_code, v_item_name,
                 :OLD.quantity_available, :NEW.quantity_available,

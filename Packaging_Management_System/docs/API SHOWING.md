@@ -849,3 +849,29 @@ There are no DELETE endpoints for purchases, purchase items, BOM, compatibility,
 * **Duplicate key / unique constraint:** choose a new username, email, material/product code, purchase number or unique BOM/compatibility pair.
 * **Database connection or schema errors at startup:** verify Oracle is running, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and that scripts `01`-`12` were run in order.
 * **Do not repeat state-changing requests casually:** purchase and production-completion requests update inventory.
+
+## 15. Role permissions and restrictions
+
+The intended application roles are `ADMIN`, `INVENTORY_MANAGER` and `PACKAGING_MANAGER`. This is the recommended access matrix for those roles:
+
+| Area | Admin | Inventory Manager | Packaging Manager |
+|---|---|---|---|
+| Users | View users; administer the system. User create/update/delete routes are not currently exposed. | No user access required. | No user access required. |
+| Suppliers and supplier locations | View, create, update and delete suppliers; add spatial supplier locations. | View and manage suppliers; add spatial supplier locations. | Read suppliers and supplier locations only. |
+| Materials | View, create, update and delete materials. | View and manage materials. | Read materials for BOM and production planning. |
+| Products and compatibility | View and manage products; view and add compatibility records. | Read products and compatibility records for inventory/purchasing. | View and manage products; view and add compatibility records. |
+| Bill of materials | View and add BOM records. | Read BOMs and material requirements. | View and add BOM records. |
+| Purchases | View and create purchases. | View and create purchases. | Read purchases only. |
+| Inventory | View stock, low-stock items, valuation and product inventory. Inventory changes occur through purchases or production completion, not direct inventory endpoints. | View stock, low-stock items, valuation and product inventory; stock is changed through purchases. | View stock, low-stock items, valuation and product inventory; production completion consumes material stock and adds finished-product stock. |
+| Production | View, plan and complete production runs. | Read production records only. | View, plan and complete production runs. |
+| Reports | View all reports. | View stock and purchase reports. | View production and material-consumption reports. |
+| Spatial and PL/SQL demos | Use all demo endpoints, including adding supplier locations. | Read spatial/PLSQL results and add supplier locations. | Read spatial/PLSQL results; cannot add supplier locations. |
+
+### Endpoint scope and restrictions
+
+- **Admin:** may use every protected endpoint listed in this guide. The API currently has no user create, update or delete endpoint, and no purchase, inventory, BOM, compatibility or production delete endpoint.
+- **Inventory Manager:** may use supplier/material CRUD, `POST /api/spatial/locations`, purchase reads/creation, inventory reads, stock/purchase reports, and read-only production, catalog, BOM, spatial and PL/SQL endpoints. Must not create or alter products/BOM/compatibility, plan or complete production, or access user endpoints.
+- **Packaging Manager:** may use product CRUD, compatibility and BOM reads/creation, production reads/planning/completion, inventory reads, production/material-consumption reports, and read-only supplier/material/purchase/spatial/PLSQL endpoints. Must not modify suppliers/materials, add spatial supplier locations, create purchases, or access user endpoints.
+- Both manager roles are read-only for inventory endpoints: there is no direct inventory write endpoint. Purchases increase stock and completing production changes material and finished-product stock.
+
+**Important current implementation note:** this matrix describes the requested policy; role-specific authorization is not enforced by the current backend. `SecurityConfig` requires authentication for protected routes but does not check roles, so any authenticated user can currently call them. The current schema and registration use `ADMIN`, `MANAGER`, `INVENTORY_STAFF` and `PRODUCTION_STAFF`, rather than the three role names above; public registration also accepts a requested role. Align the role values, restrict role assignment during registration, and add route-level authorization before treating this matrix as enforced access control.
