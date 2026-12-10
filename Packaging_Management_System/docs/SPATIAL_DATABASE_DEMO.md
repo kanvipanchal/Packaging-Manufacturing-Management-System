@@ -217,3 +217,8 @@ The area/length example in the SQL script is commented out because the sample da
 - **Wrong distance:** check coordinate order. `SDO_POINT_TYPE` uses `(longitude, latitude)`, not `(latitude, longitude)`.
 - **Spatial index or metadata errors:** verify both metadata rows and valid spatial indexes using the checks above.
 - **Different last decimal places:** Oracle version, coordinate-system implementation, and tolerance can cause small rounding differences. The tables here show the values returned by this project’s Oracle database, rounded to two decimals.
+
+
+### Compass direction in nearby supplier results
+
+The nearby and nearest supplier APIs calculate the initial bearing from the selected facility to each supplier point and return an eight-point compass direction (`N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`). The Spatial Search results table displays this as the Direction column. It is calculated from the stored WGS 84 coordinates and does not require an additional database column.

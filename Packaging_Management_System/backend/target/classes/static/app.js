@@ -619,6 +619,7 @@ async function runSpatialSearch(nearest) {
       { label: "Supplier", value: (row) => row.supplierName },
       { label: "Location", value: (row) => row.locationName },
       { label: "City", value: (row) => row.city },
+      { label: "Direction", value: (row) => row.direction },
       { label: "Distance (km)", value: (row) => row.distanceKm }
     ], rows);
     showNotice(`${rows.length} spatial result(s).`);

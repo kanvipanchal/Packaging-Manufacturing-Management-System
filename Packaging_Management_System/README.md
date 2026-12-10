@@ -151,3 +151,14 @@ Open the application, sign in, and select **Customers (SQL + NoSQL)**. Create, v
 Use **NoSQL Data (MongoDB)** in the application to inspect mirrored collections, or refresh the database in MongoDB Compass. Existing entity collections are named `users`, `suppliers`, `materials`, `products`, `inventory`, `purchases`, `purchaseItems`, `production`, `billOfMaterials`, and `productCompatibility`.
 
 Note: Oracle and MongoDB are separate database servers and do not share a distributed transaction. This implementation mirrors successful repository saves/updates and deletes; if MongoDB is unavailable, a mirror write can fail even though Oracle may already have committed. For production-grade guaranteed consistency, use a transactional outbox and retry worker.
+
+
+## Sample database records — at least 25 per table
+
+After creating the schema and running the existing seed file, run `database/oracle/14_customers.sql` to create the CUSTOMERS table, then run `database/oracle/15_seed_all_tables_25.sql`.
+
+The existing `12_seed_data.sql` tops up the 10 core business tables (USERS, SUPPLIERS, MATERIALS, PRODUCTS, PRODUCT_COMPATIBILITY, BILL_OF_MATERIALS, PURCHASES, PURCHASE_ITEMS, INVENTORY, PRODUCTION) to at least 25 records. The new `15_seed_all_tables_25.sql` adds sample records until the Customers, Spatial, JSON, Object-Relational, and Audit tables also contain at least 25 records. It covers CUSTOMERS, SUPPLIER_LOCATIONS, FACILITY_LOCATIONS, PRODUCT_JSON_SPECS, MATERIAL_JSON_PROPERTIES, PACKAGING_SPECS_OBJ, MATERIAL_PROPERTIES_OBJ, PRODUCT_SPECIFICATIONS, PREFORM_SPECIFICATIONS, BOTTLE_SPECIFICATIONS, PRODUCTION_AUDIT, and INVENTORY_AUDIT. It does not drop or delete existing data. The script ends with a row-count report.
+
+Run SQL scripts in SQL*Plus from the project root with `@database/oracle/15_seed_all_tables_25.sql`, or use the full path to the file. Run the script under the same Oracle schema that owns the project tables.
+
+Important: Direct SQL inserts into Oracle do not pass through the Spring Boot repository layer, so they are not automatically mirrored to MongoDB by the application's repository synchronization. MongoDB mirroring is triggered by application CRUD operations.

@@ -107,19 +107,18 @@ public class SpatialDemoController {
         return jdbc.query("""
                 SELECT s.supplier_id, s.supplier_name, sl.location_name, sl.city,
                        ROUND(SDO_GEOM.SDO_DISTANCE(sl.location_geom, f.facility_geom, 0.005, 'unit=KM'), 2)
-                           AS distance_km
+                           AS distance_km,
+                       (SELECT v.x FROM TABLE(SDO_UTIL.GETVERTICES(sl.location_geom)) v WHERE v.id = 1) AS supplier_longitude,
+                       (SELECT v.y FROM TABLE(SDO_UTIL.GETVERTICES(sl.location_geom)) v WHERE v.id = 1) AS supplier_latitude,
+                       (SELECT v.x FROM TABLE(SDO_UTIL.GETVERTICES(f.facility_geom)) v WHERE v.id = 1) AS facility_longitude,
+                       (SELECT v.y FROM TABLE(SDO_UTIL.GETVERTICES(f.facility_geom)) v WHERE v.id = 1) AS facility_latitude
                 FROM supplier_locations sl
                 JOIN suppliers s ON s.supplier_id = sl.supplier_id
                 JOIN facility_locations f ON f.facility_id = ?
                 WHERE SDO_WITHIN_DISTANCE(sl.location_geom, f.facility_geom, ?) = 'TRUE'
                 ORDER BY distance_km, s.supplier_name
                 """,
-                (rs, rowNum) -> new NearbySupplier(
-                        rs.getLong("supplier_id"),
-                        rs.getString("supplier_name"),
-                        rs.getString("location_name"),
-                        rs.getString("city"),
-                        rs.getBigDecimal("distance_km")),
+                (rs, rowNum) -> nearbySupplierFrom(rs),
                 facilityId, "distance=" + distanceKm.stripTrailingZeros().toPlainString() + " unit=KM");
     }
 
@@ -135,19 +134,18 @@ public class SpatialDemoController {
         }
         return jdbc.query("""
                 SELECT s.supplier_id, s.supplier_name, sl.location_name, sl.city,
-                       ROUND(SDO_NN_DISTANCE(1), 2) AS distance_km
+                       ROUND(SDO_NN_DISTANCE(1), 2) AS distance_km,
+                       (SELECT v.x FROM TABLE(SDO_UTIL.GETVERTICES(sl.location_geom)) v WHERE v.id = 1) AS supplier_longitude,
+                       (SELECT v.y FROM TABLE(SDO_UTIL.GETVERTICES(sl.location_geom)) v WHERE v.id = 1) AS supplier_latitude,
+                       (SELECT v.x FROM TABLE(SDO_UTIL.GETVERTICES(f.facility_geom)) v WHERE v.id = 1) AS facility_longitude,
+                       (SELECT v.y FROM TABLE(SDO_UTIL.GETVERTICES(f.facility_geom)) v WHERE v.id = 1) AS facility_latitude
                 FROM supplier_locations sl
                 JOIN suppliers s ON s.supplier_id = sl.supplier_id
                 JOIN facility_locations f ON f.facility_id = ?
                 WHERE SDO_NN(sl.location_geom, f.facility_geom, ?, 1) = 'TRUE'
                 ORDER BY distance_km, s.supplier_name
                 """,
-                (rs, rowNum) -> new NearbySupplier(
-                        rs.getLong("supplier_id"),
-                        rs.getString("supplier_name"),
-                        rs.getString("location_name"),
-                        rs.getString("city"),
-                        rs.getBigDecimal("distance_km")),
+                (rs, rowNum) -> nearbySupplierFrom(rs),
                 facilityId, "sdo_num_res=" + limit + " unit=KM");
     }
 
@@ -166,8 +164,31 @@ public class SpatialDemoController {
             long id, long supplierId, String supplierName, String locationName, String city,
             BigDecimal longitude, BigDecimal latitude) {}
 
+    private NearbySupplier nearbySupplierFrom(java.sql.ResultSet rs) throws java.sql.SQLException {
+        String direction = compassDirection(
+                rs.getDouble("facility_latitude"), rs.getDouble("facility_longitude"),
+                rs.getDouble("supplier_latitude"), rs.getDouble("supplier_longitude"));
+        return new NearbySupplier(rs.getLong("supplier_id"), rs.getString("supplier_name"),
+                rs.getString("location_name"), rs.getString("city"), rs.getBigDecimal("distance_km"), direction);
+    }
+
+    /** Returns the 8-point compass direction from the selected facility to the supplier. */
+    static String compassDirection(double fromLat, double fromLon, double toLat, double toLon) {
+        double phi1 = Math.toRadians(fromLat);
+        double phi2 = Math.toRadians(toLat);
+        double deltaLambda = Math.toRadians(toLon - fromLon);
+        double y = Math.sin(deltaLambda) * Math.cos(phi2);
+        double x = Math.cos(phi1) * Math.sin(phi2)
+                - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
+        double bearing = (Math.toDegrees(Math.atan2(y, x)) + 360.0) % 360.0;
+        String[] directions = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        int index = ((int) Math.floor((bearing + 22.5) / 45.0)) % 8;
+        return directions[index];
+    }
+
     public record NearbySupplier(
-            long supplierId, String supplierName, String locationName, String city, BigDecimal distanceKm) {}
+            long supplierId, String supplierName, String locationName, String city,
+            BigDecimal distanceKm, String direction) {}
 
     public record SupplierLocationRequest(
             long supplierId, String locationName, String address, String city, String state,
