@@ -29,6 +29,7 @@ CREATE INDEX idx_compat_type ON PRODUCT_COMPATIBILITY(compatibility_type);
 -- BILL_OF_MATERIALS indexes
 CREATE INDEX idx_bom_product ON BILL_OF_MATERIALS(product_id);
 CREATE INDEX idx_bom_material ON BILL_OF_MATERIALS(material_id);
+CREATE INDEX idx_bom_product_material ON BILL_OF_MATERIALS(product_id, material_id);
 
 -- PURCHASES indexes
 CREATE INDEX idx_purchases_supplier ON PURCHASES(supplier_id);

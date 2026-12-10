@@ -15,7 +15,7 @@
     ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "baseUrl", "value": "http://localhost:8083" },
     { "key": "token", "value": "" },
     { "key": "userId", "value": "1" },
     { "key": "supplierId", "value": "1" },

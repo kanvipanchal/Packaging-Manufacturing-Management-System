@@ -6,8 +6,9 @@
 -- 1. FUNCTION: Get Material Cost for Production
 -- ============================================================================
 CREATE OR REPLACE FUNCTION get_material_cost_for_production (
-    p_product_id IN NUMBER,
-    p_quantity   IN NUMBER
+    p_product_id   IN NUMBER,
+    p_quantity     IN NUMBER,
+    p_material_id  IN NUMBER DEFAULT NULL
 ) RETURN NUMBER IS
     v_total_cost NUMBER(14,2) := 0;
 BEGIN
@@ -21,7 +22,8 @@ BEGIN
     INTO v_total_cost
     FROM BILL_OF_MATERIALS b
     JOIN MATERIALS m ON b.material_id = m.material_id
-    WHERE b.product_id = p_product_id;
+    WHERE b.product_id = p_product_id
+      AND (p_material_id IS NULL OR b.material_id = p_material_id);
 
     RETURN v_total_cost;
 EXCEPTION

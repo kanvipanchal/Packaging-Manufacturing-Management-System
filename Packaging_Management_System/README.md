@@ -92,3 +92,31 @@ Base URL: `http://localhost:8081`
 - `/api/inventory`
 - `/api/production`
 - `/api/reports/*`
+
+
+
+
+CREATE OR REPLACE FUNCTION get_material_cost_for_production (
+    p_product_id IN NUMBER,
+    p_quantity   IN NUMBER
+) RETURN NUMBER IS
+    v_total_cost NUMBER(14,2) := 0;
+BEGIN
+    IF p_quantity <= 0 THEN
+        RETURN 0;
+    END IF;
+
+    SELECT COALESCE(SUM(
+        b.quantity_required * p_quantity * (1 + b.wastage_percentage / 100) * m.unit_cost
+    ), 0)
+    INTO v_total_cost
+    FROM BILL_OF_MATERIALS b
+    JOIN MATERIALS m ON b.material_id = m.material_id
+    WHERE b.product_id = p_product_id;
+
+    RETURN v_total_cost;
+EXCEPTION
+    WHEN OTHERS THEN
+        RETURN 0;
+END;
+/

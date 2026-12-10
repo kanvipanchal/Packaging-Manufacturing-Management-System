@@ -2,7 +2,7 @@ param(
     [string]$DatabaseUrl = "jdbc:oracle:thin:@localhost:1521/FREEPDB1",
     [string]$DatabaseUsername = "PACKAGING_ADMIN",
     [string]$DatabasePassword,
-    [int]$ServerPort = 8081,
+    [int]$ServerPort = 8083,
     [string]$JwtSecret = "packaging-management-development-secret-at-least-32-bytes"
 )
 
