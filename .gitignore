@@ -1,0 +1,20 @@
+# Build outputs
+/target/
+/backend/target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+startup-error.txt
+
+# Local configuration
+*.local.properties
+*.local.yml

@@ -10,6 +10,7 @@ C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\s
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\PurchaseController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\ReportController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\SpatialDemoController.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\SyncController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\BillOfMaterials.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\Customer.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\Inventory.java
@@ -36,4 +37,6 @@ C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\s
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\UserRepository.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\security\JwtFilter.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\security\JwtService.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\service\DatabaseSyncService.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\service\MongoMirrorAspect.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\service\SyncScheduler.java

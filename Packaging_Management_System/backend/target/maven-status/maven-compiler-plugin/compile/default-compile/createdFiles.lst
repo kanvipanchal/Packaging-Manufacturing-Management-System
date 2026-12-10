@@ -18,12 +18,14 @@ com\packaging\management\repository\SupplierRepository.class
 com\packaging\management\security\JwtFilter.class
 com\packaging\management\entity\Purchase.class
 com\packaging\management\controller\InventoryController.class
+com\packaging\management\controller\SyncController.class
 com\packaging\management\entity\ProductCompatibility.class
 com\packaging\management\repository\ProductionRepository.class
 com\packaging\management\entity\Material.class
 com\packaging\management\controller\PurchaseRequest.class
 com\packaging\management\entity\BillOfMaterials.class
 com\packaging\management\service\MongoMirrorAspect.class
+com\packaging\management\service\DatabaseSyncService.class
 com\packaging\management\controller\ProductionRequest.class
 com\packaging\management\controller\SpatialDemoController$FacilityLocation.class
 com\packaging\management\entity\Production.class
@@ -32,6 +34,7 @@ com\packaging\management\repository\InventoryRepository.class
 com\packaging\management\controller\PurchaseItemRequest.class
 com\packaging\management\repository\ProductRepository.class
 com\packaging\management\entity\Customer.class
+com\packaging\management\service\SyncScheduler.class
 com\packaging\management\repository\PurchaseItemRepository.class
 com\packaging\management\controller\BomController.class
 com\packaging\management\repository\UserRepository.class
