@@ -207,7 +207,9 @@ CREATE OR REPLACE TYPE bottle_spec_t UNDER packaging_spec_t (
     -- Member functions
     MEMBER FUNCTION get_capacity_liters RETURN NUMBER,
     MEMBER FUNCTION get_neck_finish RETURN VARCHAR2,
-    MEMBER FUNCTION calculate_volume RETURN NUMBER
+    MEMBER FUNCTION calculate_volume RETURN NUMBER,
+    -- NEW OOPL/SQL FUNCTION: Calculate material cost based on weight and material density
+    MEMBER FUNCTION calculate_material_cost(p_density_g_cm3 NUMBER DEFAULT 1.38) RETURN NUMBER
 ) NOT FINAL;
 /
 
@@ -249,6 +251,25 @@ CREATE OR REPLACE TYPE BODY bottle_spec_t AS
     BEGIN
         -- Approximate volume calculation (cylinder)
         RETURN (3.14159 * POWER(diameter_mm/2, 2) * height_mm) / 1000; -- mL
+    END;
+
+    -- NEW OOPL/SQL FUNCTION: Calculate material cost based on weight and material density
+    -- Uses the bottle's weight_g and material density to calculate material cost
+    -- Default density is for PET (1.38 g/cm3), but can be overridden for other materials
+    MEMBER FUNCTION calculate_material_cost(p_density_g_cm3 NUMBER DEFAULT 1.38) RETURN NUMBER IS
+        v_volume_cm3     NUMBER;
+        v_material_cost  NUMBER;
+    BEGIN
+        -- Calculate volume in cm3 from weight and density
+        -- weight_g = volume_cm3 * density_g_cm3
+        -- volume_cm3 = weight_g / density_g_cm3
+        v_volume_cm3 := weight_g / p_density_g_cm3;
+
+        -- Calculate material cost: volume * density * unit_cost_per_gram
+        -- Assuming unit_cost is per gram of material
+        v_material_cost := weight_g * unit_cost;
+
+        RETURN v_material_cost;
     END;
 END;
 /

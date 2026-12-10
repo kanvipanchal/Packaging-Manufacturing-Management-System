@@ -253,6 +253,12 @@ public class DatabaseSyncService {
         return Long.parseLong(String.valueOf(v).trim());
     }
 
+    private static Double toDouble(Object v) {
+        if (v == null) return null;
+        if (v instanceof Number n) return n.doubleValue();
+        return Double.parseDouble(String.valueOf(v).trim());
+    }
+
     // ==================== Mongo -> Oracle helpers ====================
 
     private static Long idOf(Document doc) {
@@ -285,8 +291,8 @@ public class DatabaseSyncService {
             String state = doc.getString("state");
             String country = doc.getString("country");
             String postalCode = doc.getString("postalCode");
-            Double longitude = doc.getDouble("longitude");
-            Double latitude = doc.getDouble("latitude");
+            Double longitude = toDouble(doc.get("longitude"));
+            Double latitude = toDouble(doc.get("latitude"));
 
             if (locationName == null) continue;
 
@@ -444,16 +450,16 @@ public class DatabaseSyncService {
                         code,
                         doc.getString("materialType"),
                         doc.getString("unit"),
-                        doc.getDouble("unitCost"),
-                        doc.getDouble("supplierId"),
+                        toDouble(doc.get("unitCost")),
+                        toLong(doc.get("supplierId")),
                         doc.getString("status"),
                         matId,
                         name,
                         code,
                         doc.getString("materialType"),
                         doc.getString("unit"),
-                        doc.getDouble("unitCost"),
-                        doc.getDouble("supplierId"),
+                        toDouble(doc.get("unitCost")),
+                        toLong(doc.get("supplierId")),
                         doc.getString("status")
                 );
                 count++;
@@ -492,14 +498,14 @@ public class DatabaseSyncService {
                     """,
                         prodId,
                         code, name, type, doc.getString("material"),
-                        doc.getDouble("weightG"), doc.getDouble("capacityMl"),
-                        doc.getDouble("heightMm"), doc.getDouble("diameterMm"),
-                        doc.getString("neckFinish"), doc.getDouble("unitCost"), doc.getString("status"),
+                        toDouble(doc.get("weightG")), toDouble(doc.get("capacityMl")),
+                        toDouble(doc.get("heightMm")), toDouble(doc.get("diameterMm")),
+                        doc.getString("neckFinish"), toDouble(doc.get("unitCost")), doc.getString("status"),
                         prodId,
                         code, name, type, doc.getString("material"),
-                        doc.getDouble("weightG"), doc.getDouble("capacityMl"),
-                        doc.getDouble("heightMm"), doc.getDouble("diameterMm"),
-                        doc.getString("neckFinish"), doc.getDouble("unitCost"), doc.getString("status")
+                        toDouble(doc.get("weightG")), toDouble(doc.get("capacityMl")),
+                        toDouble(doc.get("heightMm")), toDouble(doc.get("diameterMm")),
+                        doc.getString("neckFinish"), toDouble(doc.get("unitCost")), doc.getString("status")
                 );
                 count++;
             } catch (Exception ignored) {}
@@ -573,15 +579,15 @@ public class DatabaseSyncService {
                         invId,
                         productId,
                         materialId,
-                        doc.getDouble("quantityAvailable"),
-                        doc.getDouble("minimumStock"),
+                        toDouble(doc.get("quantityAvailable")),
+                        toDouble(doc.get("minimumStock")),
                         doc.getString("unit"),
                         doc.getString("lastUpdated"),
                         invId,
                         productId,
                         materialId,
-                        doc.getDouble("quantityAvailable"),
-                        doc.getDouble("minimumStock"),
+                        toDouble(doc.get("quantityAvailable")),
+                        toDouble(doc.get("minimumStock")),
                         doc.getString("unit"),
                         doc.getString("lastUpdated")
                 );
@@ -619,14 +625,14 @@ public class DatabaseSyncService {
                         supplierId,
                         doc.getString("purchaseNumber"),
                         doc.getString("purchaseDate"),
-                        doc.getDouble("totalAmount"),
+                        toDouble(doc.get("totalAmount")),
                         doc.getString("purchaseStatus"),
                         doc.getString("remarks"),
                         purchId,
                         supplierId,
                         doc.getString("purchaseNumber"),
                         doc.getString("purchaseDate"),
-                        doc.getDouble("totalAmount"),
+                        toDouble(doc.get("totalAmount")),
                         doc.getString("purchaseStatus"),
                         doc.getString("remarks")
                 );
@@ -666,16 +672,16 @@ public class DatabaseSyncService {
                         purchaseId,
                         materialId,
                         productId,
-                        doc.getDouble("quantity"),
-                        doc.getDouble("unitPrice"),
-                        doc.getDouble("totalPrice"),
+                        toDouble(doc.get("quantity")),
+                        toDouble(doc.get("unitPrice")),
+                        toDouble(doc.get("totalPrice")),
                         itemId,
                         purchaseId,
                         materialId,
                         productId,
-                        doc.getDouble("quantity"),
-                        doc.getDouble("unitPrice"),
-                        doc.getDouble("totalPrice")
+                        toDouble(doc.get("quantity")),
+                        toDouble(doc.get("unitPrice")),
+                        toDouble(doc.get("totalPrice"))
                 );
                 count++;
             } catch (Exception ignored) {}
@@ -694,7 +700,7 @@ public class DatabaseSyncService {
             if (prodId == null) continue;
             try {
                 Long productId = toLong(doc.get("productId"));
-                Long createdBy = toLong(doc.get("createdBy"));
+                Long createdBy = toLong(doc.get("createdById"));
                 if (productId == null || createdBy == null) continue;
 
                 jdbc.update("""
@@ -713,9 +719,9 @@ public class DatabaseSyncService {
                         prodId,
                         doc.getString("productionNumber"),
                         productId,
-                        doc.getDouble("quantityPlanned"),
-                        doc.getDouble("quantityProduced"),
-                        doc.getDouble("quantityRejected"),
+                        toDouble(doc.get("quantityPlanned")),
+                        toDouble(doc.get("quantityProduced")),
+                        toDouble(doc.get("quantityRejected")),
                         doc.getString("productionDate"),
                         doc.getString("productionStatus"),
                         doc.getString("remarks"),
@@ -723,9 +729,9 @@ public class DatabaseSyncService {
                         prodId,
                         doc.getString("productionNumber"),
                         productId,
-                        doc.getDouble("quantityPlanned"),
-                        doc.getDouble("quantityProduced"),
-                        doc.getDouble("quantityRejected"),
+                        toDouble(doc.get("quantityPlanned")),
+                        toDouble(doc.get("quantityProduced")),
+                        toDouble(doc.get("quantityRejected")),
                         doc.getString("productionDate"),
                         doc.getString("productionStatus"),
                         doc.getString("remarks"),
@@ -765,16 +771,16 @@ public class DatabaseSyncService {
                         bomId,
                         productId,
                         materialId,
-                        doc.getDouble("quantityRequired"),
+                        toDouble(doc.get("quantityRequired")),
                         doc.getString("unit"),
-                        doc.getDouble("wastagePercentage"),
+                        toDouble(doc.get("wastagePercentage")),
                         doc.getString("createdAt"),
                         bomId,
                         productId,
                         materialId,
-                        doc.getDouble("quantityRequired"),
+                        toDouble(doc.get("quantityRequired")),
                         doc.getString("unit"),
-                        doc.getDouble("wastagePercentage"),
+                        toDouble(doc.get("wastagePercentage")),
                         doc.getString("createdAt")
                 );
                 count++;
