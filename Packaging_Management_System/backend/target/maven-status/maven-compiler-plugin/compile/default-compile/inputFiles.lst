@@ -2,13 +2,16 @@ C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\s
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\AuthController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\BomController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\CatalogController.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\CustomerController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\InventoryController.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\NoSqlController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\PlsqlDemoController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\ProductionController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\PurchaseController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\ReportController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\controller\SpatialDemoController.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\BillOfMaterials.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\Customer.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\Inventory.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\Material.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\entity\Product.java
@@ -22,6 +25,7 @@ C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\s
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\PackagingManagementApplication.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\BomRepository.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\CompatibilityRepository.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\CustomerRepository.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\InventoryRepository.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\MaterialRepository.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\ProductionRepository.java
@@ -32,3 +36,4 @@ C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\s
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\repository\UserRepository.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\security\JwtFilter.java
 C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\security\JwtService.java
+C:\Users\Temp kanvi\Desktop\DATABASE - SQL\Packaging_Management_System\backend\src\main\java\com\packaging\management\service\MongoMirrorAspect.java

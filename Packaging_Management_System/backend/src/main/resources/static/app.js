@@ -7,7 +7,8 @@ const state = {
   inventory: [],
   purchases: [],
   production: [],
-  compatibility: []
+  compatibility: [],
+  customers: []
 };
 
 const byId = (id) => document.getElementById(id);
@@ -258,11 +259,32 @@ function renderData() {
     { label: "Notes", value: (row) => row.notes }
   ], state.compatibility);
 
+  renderTable("customersTable", [
+    { label: "Customer", value: (row) => row.customerName },
+    { label: "Company", value: (row) => row.companyName },
+    { label: "Phone", value: (row) => row.phone },
+    { label: "Email", value: (row) => row.email },
+    { label: "City", value: (row) => row.city },
+    { label: "Status", value: (row) => row.status },
+    { label: "Actions", value: (row) => {
+      const wrap = document.createElement("div"); wrap.className = "table-actions";
+      const edit = document.createElement("button"); edit.type="button"; edit.className="button secondary"; edit.textContent="Edit";
+      edit.addEventListener("click",()=> {
+        const f=byId("customerForm");
+        ["customerName","companyName","phone","email","address","city","state","customerType","status"].forEach(k=>f.elements[k].value=row[k]||"");
+        f.dataset.editId=row.id; f.querySelector("button[type=submit]").textContent="Update customer";
+        f.scrollIntoView({behavior:"smooth",block:"center"});
+      });
+      const del=document.createElement("button"); del.type="button"; del.className="button danger"; del.textContent="Delete";
+      del.addEventListener("click",async()=>{if(!confirm("Delete this customer from Oracle and MongoDB?"))return;try{await api(`/api/customers/${row.id}`,{method:"DELETE"});await refreshData();showNotice("Customer deleted from Oracle and MongoDB.");}catch(e){showNotice(e.message,true);}});
+      wrap.append(edit,del); return wrap;
+    }}
+  ], state.customers);
   setSelectOptions();
 }
 
 async function refreshData() {
-  const [users, suppliers, materials, products, inventory, purchases, production, compatibility, value, lowStock] = await Promise.all([
+  const [users, suppliers, materials, products, inventory, purchases, production, compatibility, value, lowStock, customers] = await Promise.all([
     api("/api/users"),
     api("/api/suppliers"),
     api("/api/materials"),
@@ -272,7 +294,8 @@ async function refreshData() {
     api("/api/production"),
     api("/api/compatibility"),
     api("/api/inventory/value"),
-    api("/api/inventory/low-stock")
+    api("/api/inventory/low-stock"),
+    api("/api/customers")
   ]);
   state.users = users;
   state.suppliers = suppliers;
@@ -282,9 +305,11 @@ async function refreshData() {
   state.purchases = purchases;
   state.production = production;
   state.compatibility = compatibility;
+  state.customers = customers;
   byId("inventoryValue").textContent = value.inventoryValue;
   byId("lowStockCount").textContent = lowStock.length;
   renderData();
+  await loadMongoCollections();
 }
 
 function setTodayDefaults() {
@@ -308,6 +333,37 @@ function handleSubmit(formId, action, successMessage) {
     }
   });
 }
+
+async function loadMongoCollections() {
+  const names=await api("/api/nosql/collections"), select=byId("mongoCollection"), current=select.value;
+  select.replaceChildren(new Option("Select collection",""));
+  names.forEach(n=>select.add(new Option(n,n)));
+  if(names.includes(current)) select.value=current;
+}
+async function loadMongoDocuments(name) {
+  if(!name){byId("mongoDataTable").textContent="Select a collection to inspect its documents.";return;}
+  try {
+    const docs=await api(`/api/nosql/${encodeURIComponent(name)}`);
+    if(!docs.length){byId("mongoDataTable").textContent="No documents in this collection.";return;}
+    const keys=[...new Set(docs.flatMap(d=>Object.keys(d)))];
+    renderTable("mongoDataTable",keys.map(k=>({label:k,value:r=>typeof r[k]==="object"?JSON.stringify(r[k]):r[k]})),docs);
+  } catch(e){showNotice(e.message,true);}
+}
+byId("mongoCollection").addEventListener("change",e=>loadMongoDocuments(e.target.value));
+byId("refreshMongoButton").addEventListener("click",async()=>{try{await loadMongoCollections();await loadMongoDocuments(byId("mongoCollection").value);showNotice("MongoDB data refreshed.");}catch(e){showNotice(e.message,true);}});
+
+byId("customerForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form=event.currentTarget, values=new FormData(form), payload={};
+  ["customerName","companyName","phone","email","address","city","state","customerType","status"].forEach(k=>payload[k]=values.get(k));
+  try {
+    const id=form.dataset.editId;
+    await api(id?`/api/customers/${id}`:"/api/customers",{method:id?"PUT":"POST",body:JSON.stringify(payload)});
+    delete form.dataset.editId; form.reset(); form.querySelector("button[type=submit]").textContent="Save customer";
+    await refreshData(); showNotice("Customer saved to Oracle and MongoDB.");
+  } catch(error){showNotice(error.message,true);}
+});
+byId("customerCancelButton").addEventListener("click",()=>{const f=byId("customerForm");delete f.dataset.editId;f.reset();f.querySelector("button[type=submit]").textContent="Save customer";});
 
 byId("loginForm").addEventListener("submit", async (event) => {
   event.preventDefault();

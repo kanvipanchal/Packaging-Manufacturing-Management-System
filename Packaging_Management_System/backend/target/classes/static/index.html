@@ -51,6 +51,8 @@
       <nav class="tabs" aria-label="Application sections">
         <button class="tab active" data-page="dashboard" type="button">Overview</button>
         <button class="tab" data-page="suppliers" type="button">Suppliers</button>
+        <button class="tab" data-page="customers" type="button">Customers (SQL + NoSQL)</button>
+        <button class="tab" data-page="nosql-data" type="button">NoSQL Data (MongoDB)</button>
         <button class="tab" data-page="materials" type="button">Materials</button>
         <button class="tab" data-page="products" type="button">Products</button>
         <button class="tab" data-page="inventory" type="button">Inventory</button>
@@ -94,6 +96,31 @@
           </form>
           <article class="panel table-panel"><h3>Supplier records</h3><div id="suppliersTable" class="table-wrap"></div></article>
         </div>
+      </section>
+
+      <section id="page-customers" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Dual database CRUD</p><h2>Customers</h2><p>Customer create, read, update and delete operations are written to Oracle and mirrored to MongoDB.</p></div></div>
+        <div class="content-grid">
+          <form id="customerForm" class="panel form-grid">
+            <h3>Customer details</h3>
+            <label>Customer name<input name="customerName" required></label>
+            <label>Company name<input name="companyName"></label>
+            <label>Phone<input name="phone"></label>
+            <label>Email<input name="email" type="email"></label>
+            <label>Address<input name="address"></label>
+            <label>City<input name="city"></label>
+            <label>State<input name="state"></label>
+            <label>Customer type<select name="customerType"><option value="RETAIL">Retail</option><option value="WHOLESALE">Wholesale</option><option value="DISTRIBUTOR">Distributor</option><option value="CORPORATE">Corporate</option></select></label>
+            <label>Status<select name="status"><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option></select></label>
+            <div class="report-buttons"><button class="button" type="submit">Save customer</button><button id="customerCancelButton" class="button secondary" type="button">Clear / Cancel edit</button></div>
+          </form>
+          <article class="panel table-panel"><h3>Customer records</h3><p class="help-text">Edits and deletes are synchronized to both databases.</p><div id="customersTable" class="table-wrap"></div></article>
+        </div>
+      </section>
+
+      <section id="page-nosql-data" class="page" hidden>
+        <div class="section-heading"><div><p class="eyebrow">MongoDB mirror</p><h2>NoSQL Data</h2><p>Inspect documents mirrored from Oracle. Open MongoDB Compass and connect with the same URI configured in the backend.</p></div><button id="refreshMongoButton" class="button secondary" type="button">Refresh MongoDB data</button></div>
+        <article class="panel form-grid"><label>MongoDB collection<select id="mongoCollection"><option value="">Select collection</option></select></label><div id="mongoDataTable" class="table-wrap"></div></article>
       </section>
 
       <section id="page-materials" class="page" hidden>

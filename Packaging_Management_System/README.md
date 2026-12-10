@@ -120,3 +120,34 @@ EXCEPTION
         RETURN 0;
 END;
 /
+
+
+## MongoDB mirror and Customers CRUD (Oracle + MongoDB)
+
+The backend now uses Oracle as the relational system of record and mirrors entity saves/updates/deletes to MongoDB collections. MongoDB Compass is a GUI client: it connects to the MongoDB server configured below; it is not itself the database server.
+
+### 1. Configure MongoDB
+1. Install and start MongoDB Community Server locally, or use a MongoDB Atlas connection string.
+2. Open MongoDB Compass and connect using `mongodb://localhost:27017`.
+3. The application database is `packaging_management`.
+
+Backend defaults are in `backend/src/main/resources/application.properties`:
+- `MONGODB_URI=mongodb://localhost:27017/packaging_management`
+- `MONGODB_DATABASE=packaging_management`
+
+For Atlas, set `MONGODB_URI` to your Atlas connection string before starting Spring Boot. Do not commit credentials.
+
+### 2. Create the Oracle Customers table
+Run `database/oracle/14_customers.sql` once in the same Oracle schema configured by `DB_URL` and `DB_USERNAME`. The project uses `spring.jpa.hibernate.ddl-auto=validate`, so the application will not create this table automatically.
+
+### 3. Start the backend
+Set the Oracle and MongoDB environment variables, then start the backend from the `backend` directory:
+`mvn spring-boot:run`
+
+### 4. Customers CRUD
+Open the application, sign in, and select **Customers (SQL + NoSQL)**. Create, view, update, and delete customer records there. Oracle rows are stored in `CUSTOMERS`; mirrored MongoDB documents appear in the `customers` collection with the same numeric Oracle ID as `_id`.
+
+### 5. Inspect MongoDB
+Use **NoSQL Data (MongoDB)** in the application to inspect mirrored collections, or refresh the database in MongoDB Compass. Existing entity collections are named `users`, `suppliers`, `materials`, `products`, `inventory`, `purchases`, `purchaseItems`, `production`, `billOfMaterials`, and `productCompatibility`.
+
+Note: Oracle and MongoDB are separate database servers and do not share a distributed transaction. This implementation mirrors successful repository saves/updates and deletes; if MongoDB is unavailable, a mirror write can fail even though Oracle may already have committed. For production-grade guaranteed consistency, use a transactional outbox and retry worker.
